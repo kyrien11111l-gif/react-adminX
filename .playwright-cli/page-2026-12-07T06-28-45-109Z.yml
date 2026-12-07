@@ -1,0 +1,29 @@
+- main [ref=e5]:
+  - generic [ref=e7]:
+    - heading "登录管理控制台" [level=2] [ref=e8]
+    - generic [ref=e9]: 使用你的账号继续访问已授权的业务模块。
+    - alert [ref=e10]:
+      - img "info-circle" [ref=e12]
+      - generic [ref=e15]:
+        - generic [ref=e16]: 演示账号：admin
+        - generic [ref=e17]: 密码：123456
+    - generic [ref=e18]:
+      - generic [ref=e20]:
+        - generic "用户名" [ref=e22]
+        - generic [ref=e26]:
+          - img "user" [ref=e28]
+          - textbox "用户名" [ref=e31]:
+            - /placeholder: 请输入用户名
+            - text: admin
+      - generic [ref=e33]:
+        - generic "密码" [ref=e35]
+        - generic [ref=e39]:
+          - img "lock" [ref=e41]
+          - textbox "密码" [ref=e44]:
+            - /placeholder: 请输入密码
+            - text: "123456"
+          - button "显示" [ref=e46] [cursor=pointer]:
+            - img "eye-invisible" [ref=e47]
+      - button "loading 登录系统" [active] [ref=e53]:
+        - img "loading" [ref=e55]
+        - generic [ref=e52]: 登录系统

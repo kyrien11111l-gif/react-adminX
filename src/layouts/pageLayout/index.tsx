@@ -6,8 +6,6 @@ import {
   MIXED_NAVIGATION,
   MOBILE_LAYOUT_MEDIA_QUERY,
   SIDE_NAVIGATION,
-  SIDEBAR_COLLAPSED_WIDTH,
-  SIDEBAR_WIDTH,
   TOP_NAVIGATION,
   TWO_COLUMN_NAVIGATION
 } from '@/constants'
@@ -75,15 +73,8 @@ export function PageLayout() {
     currentNavigationStyle === SIDE_NAVIGATION ||
     isTwoColumnNavigation ||
     (isMixedNavigation && activeSidebarMenus.length > 0)
-  const currentSidebarWidth = collapsed
-    ? SIDEBAR_COLLAPSED_WIDTH
-    : SIDEBAR_WIDTH
-  const navigationWidth =
-    contentMaximized || isMobile || !hasSidebar
-      ? 0
-      : isTwoColumnNavigation
-        ? SIDEBAR_COLLAPSED_WIDTH + (activeTopMenu ? currentSidebarWidth : 0)
-        : currentSidebarWidth
+  const showDesktopSidebar =
+    !contentMaximized && !isMobile && hasSidebar
   const headerNavigation = isTopNavigation ? (
     <div className="flex h-full min-w-0 items-center">
       <BrandLogo
@@ -102,19 +93,18 @@ export function PageLayout() {
 
   return (
     <Layout
-      className="h-dvh overflow-hidden !transition-[padding-inline-start] motion-reduce:!transition-none"
-      hasSider={!contentMaximized && hasSidebar}
-      style={{ paddingInlineStart: navigationWidth }}
+      className="h-dvh min-w-0 overflow-hidden"
+      hasSider={showDesktopSidebar}
     >
-      {!contentMaximized && currentNavigationStyle === SIDE_NAVIGATION ? (
+      {showDesktopSidebar && currentNavigationStyle === SIDE_NAVIGATION ? (
         <Sidebar collapsed={collapsed} />
       ) : null}
 
-      {!contentMaximized && isTwoColumnNavigation ? (
+      {showDesktopSidebar && isTwoColumnNavigation ? (
         <TwoColumnNavigation menus={menus} />
       ) : null}
 
-      {!contentMaximized && isMixedNavigation && activeSidebarMenus.length ? (
+      {showDesktopSidebar && isMixedNavigation ? (
         <Sidebar
           collapsed={collapsed}
           menus={activeSidebarMenus}
@@ -129,7 +119,7 @@ export function PageLayout() {
         />
       ) : null}
 
-      <Layout className="h-full min-h-0 min-w-0">
+      <Layout className="h-full min-h-0 min-w-0 flex-1">
         {!contentMaximized ? (
           <Header
             navigation={headerNavigation}
@@ -140,7 +130,7 @@ export function PageLayout() {
         <Layout.Content
           className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--ant-color-bg-layout)]"
         >
-          <SimpleBar className="h-full [&_.simplebar-content-wrapper]:h-full [&_.simplebar-content]:h-full [&_.simplebar-content]:min-h-0">
+          <SimpleBar className="page-layout-scroll h-full">
             <div className="flex h-full min-h-0 flex-col p-2 min-[576px]:p-4">
               {outlet}
             </div>

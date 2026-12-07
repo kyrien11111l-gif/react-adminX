@@ -7,20 +7,27 @@ import {
   App,
   Button,
   Card,
+  Empty,
   Flex,
   Input,
+  Pagination,
   Space,
   Tag,
   Typography
 } from 'antd'
 import type { TableColumnsType } from 'antd'
+import { useTable } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
 import { Permission } from '@/components/permission'
-import { AutoHeightTable } from '@/components/autoHeightTable'
 import { TableToolbar } from '@/components/tableToolbar'
+import { TanstackTable } from '@/components/tanstackTable'
 import type { TableDensity } from '@/components/tableToolbar'
 import { useTableColumns } from '@/hooks'
 import { PageContainer } from '@/components/pageContainer'
+import {
+  appTableFeatures,
+  toTanstackColumnDefs
+} from '@/components/tanstackTable/utils'
 
 interface UserRow {
   id: number
@@ -217,6 +224,8 @@ export default function UserPage() {
   const { message } = App.useApp()
   const [keyword, setKeyword] = useState('')
   const [density, setDensity] = useState<TableDensity>('medium')
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 5
   const filteredUsers = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLowerCase()
     if (!normalizedKeyword) return users
@@ -228,14 +237,30 @@ export default function UserPage() {
         user.email.toLowerCase().includes(normalizedKeyword)
     )
   }, [keyword])
+  const pagedUsers = useMemo(
+    () => filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [currentPage, filteredUsers, pageSize]
+  )
   const {
     columnSettings,
+    columnSizing,
+    onColumnSizingChange,
     tableColumns,
     tableScrollX,
     onColumnSettingsChange,
     resetColumnSettings
   } = useTableColumns<UserRow>({ columns })
-
+  const tanstackColumns = useMemo(
+    () => toTanstackColumnDefs(tableColumns),
+    [tableColumns]
+  )
+  const table = useTable({
+    features: appTableFeatures,
+    columns: tanstackColumns,
+    data: pagedUsers,
+    state: { columnSizing },
+    onColumnSizingChange
+  })
   return (
     <PageContainer>
       <Card >
@@ -267,7 +292,10 @@ export default function UserPage() {
           prefix={<SearchOutlined />}
           placeholder="搜索用户名或昵称"
           value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
+          onChange={(event) => {
+            setKeyword(event.target.value)
+            setCurrentPage(1)
+          }}
           className="mb-4 max-w-xs"
           aria-label="搜索用户"
         />
@@ -279,54 +307,33 @@ export default function UserPage() {
           onColumnSettingsChange={onColumnSettingsChange}
           onColumnSettingsReset={resetColumnSettings}
         />
-        <AutoHeightTable<UserRow>
-          rowKey="id"
-          columns={tableColumns}
-          dataSource={filteredUsers}
-          size={density}
-          pagination={{
-            pageSize: 5,
-            showSizeChanger: false,
-            showTotal: (total) => `共 ${total} 条`
-          }}
-          scroll={{ x: tableScrollX }}
-        />
-        <AutoHeightTable<UserRow>
-          rowKey="id"
-          columns={tableColumns}
-          dataSource={filteredUsers}
-          size={density}
-          pagination={{
-            pageSize: 5,
-            showSizeChanger: false,
-            showTotal: (total) => `共 ${total} 条`
-          }}
-          scroll={{ x: tableScrollX }}
-        />
-        <AutoHeightTable<UserRow>
-          rowKey="id"
-          columns={tableColumns}
-          dataSource={filteredUsers}
-          size={density}
-          pagination={{
-            pageSize: 5,
-            showSizeChanger: false,
-            showTotal: (total) => `共 ${total} 条`
-          }}
-          scroll={{ x: tableScrollX }}
-        />
-        <AutoHeightTable<UserRow>
-          rowKey="id"
-          columns={tableColumns}
-          dataSource={filteredUsers}
-          size={density}
-          pagination={{
-            pageSize: 5,
-            showSizeChanger: false,
-            showTotal: (total) => `共 ${total} 条`
-          }}
-          scroll={{ x: tableScrollX }}
-        />
+        {[0, 1, 2, 3].map((tableIndex) => (
+          <section
+            key={tableIndex}
+            aria-label={`用户明细表 ${tableIndex + 1}`}
+            className="h-[360px] min-h-0"
+          >
+            <TanstackTable
+              table={table}
+              ariaLabel="用户明细"
+              className="h-full"
+              density={density}
+              minTableWidth={tableScrollX}
+              empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无用户" />}
+              footer={
+                <Pagination
+                  current={currentPage}
+                  pageSize={pageSize}
+                  total={filteredUsers.length}
+                  showSizeChanger={false}
+                  showTotal={(total) => `共 ${total} 条`}
+                  responsive
+                  onChange={setCurrentPage}
+                />
+              }
+            />
+          </section>
+        ))}
       </Card>
     </PageContainer>
   )

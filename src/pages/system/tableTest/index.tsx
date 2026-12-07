@@ -3,10 +3,14 @@ import {
   App as AntApp,
   Button,
   Card,
+  Checkbox,
+  Empty,
+  Pagination,
   Tag,
   Typography
 } from 'antd'
-import type { TableColumnsType, TableProps } from 'antd'
+import type { TableColumnsType } from 'antd'
+import { useTable } from '@tanstack/react-table'
 import {
   useCallback,
   useMemo,
@@ -14,14 +18,16 @@ import {
   type Key
 } from 'react'
 import { queryVirtualData } from '@/api'
-import { EllipsisParagraph } from '@/components/ellipsisParagraph'
 import { QueryForm } from '@/components/queryForm'
 import type { QueryFormField } from '@/components/queryForm'
-import { getTableHeaderSearchProps } from '@/components/tableHeaderSearch'
 import { TableContainer } from '@/components/tableContainer'
+import { TanstackTable } from '@/components/tanstackTable'
 import { TableToolbar } from '@/components/tableToolbar'
-import { VirtualTable } from '@/components/virtualTable'
-import { useTablePagination, useTableQuery, useTableSettings } from '@/hooks'
+import {
+  useTablePagination,
+  useTableQuery,
+  useTableSettings
+} from '@/hooks'
 import type {
   QueryCategory,
   QueryPriority,
@@ -31,6 +37,10 @@ import type {
   VirtualQueryRow
 } from '@/pages/system/virtualQuery/data'
 import { QueryContainer } from '@/components/queryContainer'
+import {
+  appTableFeatures,
+  toTanstackColumnDefs
+} from '@/components/tanstackTable/utils'
 
 const SELECTION_COLUMN_WIDTH = 50
 
@@ -240,7 +250,8 @@ export default function TableTestPage() {
         width: 280,
         align: 'center',
         render: (value: string) => (
-          <EllipsisParagraph tooltip={value}>{value}</EllipsisParagraph>
+          // <EllipsisParagraph tooltip={value}>{value}</EllipsisParagraph>
+          value.slice(0, 10)
         )
       },
       {
@@ -292,7 +303,8 @@ export default function TableTestPage() {
         width: 300,
         align: 'center',
         render: (value: string) => (
-          <EllipsisParagraph tooltip={value}>{value}</EllipsisParagraph>
+          // <EllipsisParagraph tooltip={value}>{value}</EllipsisParagraph>
+          value.slice(0, 10)
         )
       },
       {
@@ -318,20 +330,6 @@ export default function TableTestPage() {
     [handleView]
   )
   const tableSettings = useTableSettings<VirtualQueryRow>({ columns })
-  const rowSelection = useMemo<TableProps<VirtualQueryRow>['rowSelection']>(
-    () => ({
-      align: 'center',
-      columnWidth: SELECTION_COLUMN_WIDTH,
-      fixed: true,
-      preserveSelectedRowKeys: true,
-      selectedRowKeys,
-      type: 'checkbox',
-      onChange: (nextSelectedRowKeys) => {
-        setSelectedRowKeys(nextSelectedRowKeys)
-      }
-    }),
-    [selectedRowKeys]
-  )
   const {
     dataSource,
     total,
@@ -390,16 +388,46 @@ export default function TableTestPage() {
 
         return {
           ...optimizedColumn,
-          ...getTableHeaderSearchProps<VirtualQueryRow>({
-            loading,
+          search: {
             placeholder: `请输入${headerFilterLabels[filterKey]}`,
             value: lastValues[filterKey],
-            onChange: (value) => handleHeaderFilterChange(filterKey, value)
-          })
+            onChange: (value?: string) =>
+              handleHeaderFilterChange(filterKey, value)
+          }
         }
       }),
-    [tableSettings.tableColumns, handleHeaderFilterChange, lastValues, loading]
+    [tableSettings.tableColumns, handleHeaderFilterChange, lastValues]
   )
+  const tanstackColumns = useMemo(
+    () => toTanstackColumnDefs(resolvedTableColumns, loading),
+    [loading, resolvedTableColumns]
+  )
+  const table = useTable({
+    features: appTableFeatures,
+    columns: tanstackColumns,
+    data: dataSource,
+    state: { columnSizing: tableSettings.columnSizing },
+    onColumnSizingChange: tableSettings.onColumnSizingChange
+  })
+  const pageKeys: Key[] = dataSource.map((row) => row.id)
+  const selectedOnPage = pageKeys.filter((key) => selectedRowKeys.includes(key))
+  const allSelected = pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
+
+  function updatePageSelection(checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? [...currentKeys, ...pageKeys.filter((key) => !currentKeys.includes(key))]
+        : currentKeys.filter((key) => !pageKeys.includes(key))
+    )
+  }
+
+  function updateRowSelection(key: Key, checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? currentKeys.includes(key) ? currentKeys : [...currentKeys, key]
+        : currentKeys.filter((currentKey) => currentKey !== key)
+    )
+  }
 
   function handleQuery(values: TableTestFormValues) {
     resetPagination()
@@ -487,17 +515,36 @@ export default function TableTestPage() {
           />
         }
       >
-        <VirtualTable<VirtualQueryRow>
-          rowKey="id"
-          tableLayout="fixed"
-          columns={resolvedTableColumns}
-          dataSource={dataSource}
+        <TanstackTable
+          table={table}
+          ariaLabel="表格测试数据"
+          density={tableSettings.density}
           loading={loading}
-          rowSelection={rowSelection}
-          size={tableSettings.density}
-          bordered
-          pagination={pagination}
-          scroll={{ x: tableSettings.tableScrollX }}
+          virtualized
+          selection={{
+            width: SELECTION_COLUMN_WIDTH,
+            header: (
+              <Checkbox
+                aria-label="选择当前页全部行"
+                checked={allSelected}
+                indeterminate={selectedOnPage.length > 0 && !allSelected}
+                disabled={!pageKeys.length}
+                onChange={(event) => updatePageSelection(event.target.checked)}
+              />
+            ),
+            renderCell: (row) => (
+              <Checkbox
+                aria-label={`选择第 ${row.index + 1} 行`}
+                checked={selectedRowKeys.includes(row.original.id)}
+                onChange={(event) => updateRowSelection(row.original.id, event.target.checked)}
+              />
+            )
+          }}
+          rowClassName={(row) =>
+            selectedRowKeys.includes(row.original.id) ? 'is-selected' : undefined
+          }
+          empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />}
+          footer={<Pagination {...pagination} />}
         />
       </TableContainer>
     </QueryContainer>

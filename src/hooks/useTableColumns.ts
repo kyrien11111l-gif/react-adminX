@@ -1,7 +1,7 @@
 import type { TableColumnsType } from 'antd'
+import type { ColumnSizingState, OnChangeFn } from '@tanstack/react-table'
 import { useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ResizableHeaderCellProps } from '@/components/resizableTableHeader'
 import type {
   TableColumnFixed,
   TableColumnSetting
@@ -168,19 +168,37 @@ export function useTableColumns<RecordType>({
         : storedColumnSettings,
     [defaultSettings, generatedSettings, storedColumnSettings]
   )
-
-  const resizeColumn = useCallback(
-    (key: string, width: number) => {
-      setStoredColumnSettings((currentSettings) =>
-        mergeGeneratedSettings(currentSettings, generatedSettings).map(
-          (setting) =>
-            setting.key === key
-              ? { ...setting, width: clampTableColumnWidth(width) }
-              : setting
+  const columnSizing = useMemo<ColumnSizingState>(
+    () =>
+      Object.fromEntries(
+        columnSettings.map((setting) => [
+          setting.key,
+          setting.width ?? DEFAULT_COLUMN_WIDTH
+        ])
+      ),
+    [columnSettings]
+  )
+  const onColumnSizingChange = useCallback<OnChangeFn<ColumnSizingState>>(
+    (updater) => {
+      setStoredColumnSettings((currentSettings) => {
+        const currentSizing = Object.fromEntries(
+          currentSettings.map((setting) => [
+            setting.key,
+            setting.width ?? DEFAULT_COLUMN_WIDTH
+          ])
         )
-      )
+        const nextSizing =
+          typeof updater === 'function' ? updater(currentSizing) : updater
+
+        return currentSettings.map((setting) => ({
+          ...setting,
+          width: clampTableColumnWidth(
+            nextSizing[setting.key] ?? setting.width ?? DEFAULT_COLUMN_WIDTH
+          )
+        }))
+      })
     },
-    [generatedSettings]
+    []
   )
 
   const tableColumns = useMemo(
@@ -198,44 +216,17 @@ export function useTableColumns<RecordType>({
           return []
         }
 
-        const originalOnHeaderCell = column.onHeaderCell
         const width = setting.width ?? getColumnWidth(column)
-        const headerTitle =
-          typeof column.title === 'string' || typeof column.title === 'number'
-            ? String(column.title)
-            : undefined
 
         return [
           {
             ...column,
             fixed: setting.fixed || undefined,
-            width,
-            onHeaderCell: (
-              currentColumn: Parameters<
-                NonNullable<typeof originalOnHeaderCell>
-              >[0]
-            ) => {
-              const originalProps = originalOnHeaderCell?.(currentColumn)
-              const headerCellProps: ResizableHeaderCellProps = {
-                ...originalProps,
-                ...(headerTitle === undefined ? {} : { title: headerTitle }),
-                maxWidth: MAX_COLUMN_WIDTH,
-                minWidth: MIN_COLUMN_WIDTH,
-                onColumnResize: (nextWidth) =>
-                  resizeColumn(setting.key, nextWidth),
-                resizeLabel:
-                  typeof setting.label === 'string'
-                    ? `${setting.label}列`
-                    : `“${setting.key}”列`,
-                width
-              }
-
-              return headerCellProps
-            }
+            width
           }
         ]
       }),
-    [columnSettings, columns, resizeColumn]
+    [columnSettings, columns]
   )
 
   const tableScrollX = useMemo(
@@ -256,6 +247,8 @@ export function useTableColumns<RecordType>({
 
   return {
     columnSettings,
+    columnSizing,
+    onColumnSizingChange,
     tableColumns,
     tableScrollX,
     onColumnSettingsChange: setStoredColumnSettings,

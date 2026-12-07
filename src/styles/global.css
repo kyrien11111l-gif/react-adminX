@@ -82,6 +82,12 @@
   background: var(--ant-color-text-tertiary);
 }
 
+/* 页面布局只约束自身的 SimpleBar 内容，避免影响嵌套的表格滚动区域。 */
+.page-layout-scroll > .simplebar-wrapper > .simplebar-mask > .simplebar-offset > .simplebar-content-wrapper > .simplebar-content {
+  height: 100%;
+  min-height: 0;
+}
+
 /* 页面主题切换使用 View Transition，但不启用浏览器默认动画。 */
 ::view-transition-group(root),
 ::view-transition-old(root),

@@ -100,7 +100,7 @@ describe('generateRoutes', () => {
     expect(loadComponent('not-exists/index')).toBe(ComponentNotFoundPage)
   })
 
-  it('resolves the native Ant Design table page component', () => {
+  it('resolves the native TanStack table page component', () => {
     expect(hasRouteComponent('system/nativeTable/index')).toBe(true)
   })
 })

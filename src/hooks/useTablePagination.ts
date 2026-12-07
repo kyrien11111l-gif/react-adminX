@@ -1,4 +1,4 @@
-import type { TablePaginationConfig } from 'antd'
+import type { PaginationProps } from 'antd'
 import { useCallback, useMemo, useState } from 'react'
 
 export interface UseTablePaginationOptions {
@@ -33,7 +33,7 @@ export function useTablePagination({
     setCurrent(1)
   }, [])
   const maxCurrent = Math.max(1, Math.ceil(total / pageSize))
-  const pagination = useMemo<TablePaginationConfig>(
+  const pagination = useMemo<PaginationProps>(
     () => ({
       current: Math.min(current, maxCurrent),
       pageSize,

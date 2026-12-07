@@ -1,0 +1,656 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e5]:
+    - complementary "侧边导航" [ref=f2e6]:
+      - generic [ref=f2e7]:
+        - link "返回Admin Core首页" [ref=f2e8] [cursor=pointer]:
+          - /url: /dashboard
+          - strong [ref=f2e10]: Admin Core
+        - navigation "主导航" [ref=f2e11]:
+          - region "scrollable content" [ref=f2e16]:
+            - menu [ref=f2e19]:
+              - menuitem "dashboard 工作台" [ref=f2e20] [cursor=pointer]:
+                - img "dashboard" [ref=f2e21]
+                - generic [ref=f2e24]: 工作台
+              - menuitem "setting 多层管理" [ref=f2e25] [cursor=pointer]:
+                - img "setting" [ref=f2e26]
+                - generic [ref=f2e29]: 多层管理
+              - menuitem "setting 系统管理" [expanded] [ref=f2e30] [cursor=pointer]:
+                - img "setting" [ref=f2e31]
+                - generic [ref=f2e34]: 系统管理
+              - menu [ref=f2e35]:
+                - menuitem "user 用户管理" [ref=f2e36] [cursor=pointer]:
+                  - img "user" [ref=f2e37]
+                  - generic [ref=f2e40]: 用户管理
+                - menuitem "safety-certificate 角色管理" [ref=f2e41] [cursor=pointer]:
+                  - img "safety-certificate" [ref=f2e42]
+                  - generic [ref=f2e45]: 角色管理
+                - menuitem "file-search 数据查询" [ref=f2e46] [cursor=pointer]:
+                  - img "file-search" [ref=f2e47]
+                  - generic [ref=f2e50]: 数据查询
+                - menuitem "file-search 虚拟数据查询" [ref=f2e51] [cursor=pointer]:
+                  - img "file-search" [ref=f2e52]
+                  - generic [ref=f2e55]: 虚拟数据查询
+                - menuitem "table 表格测试" [ref=f2e56] [cursor=pointer]:
+                  - img "table" [ref=f2e57]
+                  - generic [ref=f2e60]: 表格测试
+                - menuitem "table 原生表格" [ref=f2e61] [cursor=pointer]:
+                  - img "table" [ref=f2e62]
+                  - generic [ref=f2e65]: 原生表格
+                - menuitem "table TanStack 表格" [ref=f2e66] [cursor=pointer]:
+                  - img "table" [ref=f2e67]
+                  - generic [ref=f2e70]: TanStack 表格
+              - menuitem "expand 全屏页面" [ref=f2e71] [cursor=pointer]:
+                - img "expand" [ref=f2e72]
+                - generic [ref=f2e75]: 全屏页面
+        - button "收起侧边栏" [ref=f2e76] [cursor=pointer]:
+          - img "menu-fold" [ref=f2e78]
+    - generic [ref=f2e81]:
+      - banner [ref=f2e82]:
+        - navigation [ref=f2e85]:
+          - list [ref=f2e86]:
+            - listitem [ref=f2e87]: 系统管理
+            - listitem [aria-hidden] [ref=f2e88]: /
+            - listitem [ref=f2e89]: 虚拟数据查询
+        - generic [ref=f2e91]:
+          - button "切换到深色模式" [ref=f2e92] [cursor=pointer]:
+            - img "moon" [ref=f2e94]
+          - button "打开布局设置" [ref=f2e97] [cursor=pointer]:
+            - img "setting" [ref=f2e99]
+          - button "进入全屏" [ref=f2e102] [cursor=pointer]:
+            - img "fullscreen" [ref=f2e104]
+          - button "打开用户菜单" [ref=f2e107] [cursor=pointer]:
+            - generic [ref=f2e108]:
+              - img "user" [ref=f2e110]
+              - generic [ref=f2e113]: Administrator
+      - tablist [ref=f2e116]:
+        - generic [ref=f2e118]:
+          - tab "工作台" [ref=f2e120] [cursor=pointer]
+          - generic [ref=f2e122] [cursor=pointer]:
+            - tab "TanStack 表格" [ref=f2e123]
+            - button "remove" [ref=f2e125]:
+              - img "close" [ref=f2e126]
+          - generic [ref=f2e129] [cursor=pointer]:
+            - tab "虚拟数据查询" [selected] [ref=f2e130]
+            - button "remove" [ref=f2e132]:
+              - img "close" [ref=f2e133]
+        - generic [ref=f2e137]:
+          - button "刷新当前页面" [ref=f2e138] [cursor=pointer]:
+            - img "reload" [ref=f2e140]
+          - button "内容全屏" [ref=f2e143] [cursor=pointer]:
+            - img "expand" [ref=f2e145]
+      - main [ref=f2e148]:
+        - region "scrollable content" [ref=f2e153]:
+          - main [ref=f2e156]:
+            - generic [ref=f2e160]:
+              - generic [ref=f2e167]:
+                - img "search" [ref=f2e169]
+                - textbox "搜索单号、标题或申请人" [ref=f2e172]
+              - generic [ref=f2e176]:
+                - generic "业务类型" [ref=f2e178]: "业务类型 :"
+                - generic [ref=f2e182] [cursor=pointer]:
+                  - generic "全部" [ref=f2e183]:
+                    - text: 全部
+                    - combobox "业务类型 :" [ref=f2e184]
+                  - button "清除" [ref=f2e189]:
+                    - img "close-circle" [ref=f2e190]
+              - generic [ref=f2e195]:
+                - generic "处理状态" [ref=f2e197]: "处理状态 :"
+                - generic [ref=f2e201] [cursor=pointer]:
+                  - generic "全部" [ref=f2e202]:
+                    - text: 全部
+                    - combobox "处理状态 :" [ref=f2e203]
+                  - button "清除" [ref=f2e208]:
+                    - img "close-circle" [ref=f2e209]
+              - generic [ref=f2e218]:
+                - button "search 查询" [ref=f2e220] [cursor=pointer]:
+                  - img "search" [ref=f2e222]
+                  - generic [ref=f2e225]: 查询
+                - button "reload 重置" [ref=f2e227] [cursor=pointer]:
+                  - img "reload" [ref=f2e229]
+                  - generic [ref=f2e232]: 重置
+                - button "down 展开" [ref=f2e234] [cursor=pointer]:
+                  - img "down" [ref=f2e236]
+                  - generic [ref=f2e239]: 展开
+            - generic [ref=f2e240]:
+              - generic [ref=f2e244]:
+                - generic [ref=f2e245]:
+                  - generic [ref=f2e246]: 虚拟数据列表
+                  - generic [ref=f2e247]:
+                    - button "定位当前页第 100 行" [active] [ref=f2e249] [cursor=pointer]
+                    - button "download 导出当前页" [ref=f2e252] [cursor=pointer]:
+                      - img "download" [ref=f2e254]
+                      - generic [ref=f2e257]: 导出当前页
+                - generic [ref=f2e258]:
+                  - generic [ref=f2e259]: 共 10,000 条 · TanStack Table
+                  - button "刷新表格" [ref=f2e262] [cursor=pointer]:
+                    - img "reload" [ref=f2e264]
+                  - button "设置表格密度" [ref=f2e268] [cursor=pointer]:
+                    - img "column-height" [ref=f2e270]
+                  - button "设置表格列" [ref=f2e274] [cursor=pointer]:
+                    - img "setting" [ref=f2e276]
+              - generic [ref=f2e280]:
+                - generic [ref=f2e283]:
+                  - table [ref=f2e285]:
+                    - rowgroup [ref=f2e299]:
+                      - row [ref=f2e300]:
+                        - columnheader "选择当前页全部行" [ref=f2e301]:
+                          - checkbox "选择当前页全部行" [ref=f2e304] [cursor=pointer]
+                        - columnheader "序号 调整序号列宽" [ref=f2e305]:
+                          - generic [ref=f2e306]: 序号
+                          - separator "调整序号列宽" [ref=f2e308]
+                        - columnheader "查询单号 搜索查询单号 调整查询单号列宽" [ref=f2e309]:
+                          - generic [ref=f2e310]:
+                            - generic [ref=f2e311]: 查询单号
+                            - button "搜索查询单号" [ref=f2e312] [cursor=pointer]:
+                              - img "search" [ref=f2e314]
+                          - separator "调整查询单号列宽" [ref=f2e317]
+                        - columnheader "业务标题 搜索业务标题 调整业务标题列宽" [ref=f2e318]:
+                          - generic [ref=f2e319]:
+                            - generic [ref=f2e320]: 业务标题
+                            - button "搜索业务标题" [ref=f2e321] [cursor=pointer]:
+                              - img "search" [ref=f2e323]
+                          - separator "调整业务标题列宽" [ref=f2e326]
+                        - columnheader "业务类型 调整业务类型列宽" [ref=f2e327]:
+                          - generic [ref=f2e328]: 业务类型
+                          - separator "调整业务类型列宽" [ref=f2e330]
+                        - columnheader "申请人 搜索申请人 调整申请人列宽" [ref=f2e331]:
+                          - generic [ref=f2e332]:
+                            - generic [ref=f2e333]: 申请人
+                            - button "搜索申请人" [ref=f2e334] [cursor=pointer]:
+                              - img "search" [ref=f2e336]
+                          - separator "调整申请人列宽" [ref=f2e339]
+                        - columnheader "申请部门 搜索申请部门 调整申请部门列宽" [ref=f2e340]:
+                          - generic [ref=f2e341]:
+                            - generic [ref=f2e342]: 申请部门
+                            - button "搜索申请部门" [ref=f2e343] [cursor=pointer]:
+                              - img "search" [ref=f2e345]
+                          - separator "调整申请部门列宽" [ref=f2e348]
+                        - columnheader "优先级 调整优先级列宽" [ref=f2e349]:
+                          - generic [ref=f2e350]: 优先级
+                          - separator "调整优先级列宽" [ref=f2e352]
+                        - columnheader "处理状态 调整处理状态列宽" [ref=f2e353]:
+                          - generic [ref=f2e354]: 处理状态
+                          - separator "调整处理状态列宽" [ref=f2e356]
+                        - columnheader "请求描述 搜索请求描述 调整请求描述列宽" [ref=f2e357]:
+                          - generic [ref=f2e358]:
+                            - generic [ref=f2e359]: 请求描述
+                            - button "搜索请求描述" [ref=f2e360] [cursor=pointer]:
+                              - img "search" [ref=f2e362]
+                          - separator "调整请求描述列宽" [ref=f2e365]
+                        - columnheader "更新时间 调整更新时间列宽" [ref=f2e366]:
+                          - generic [ref=f2e367]: 更新时间
+                          - separator "调整更新时间列宽" [ref=f2e369]
+                        - columnheader "操作 调整操作列宽" [ref=f2e370]:
+                          - generic [ref=f2e371]: 操作
+                          - separator "调整操作列宽" [ref=f2e373]
+                  - region "虚拟数据列表滚动区域" [ref=f2e378]:
+                    - table "虚拟数据列表" [ref=f2e380]:
+                      - rowgroup [ref=f2e394]:
+                        - row [ref=f2e395]:
+                          - columnheader "选择" [ref=f2e396]
+                          - columnheader "序号" [ref=f2e397]
+                          - columnheader "查询单号" [ref=f2e398]
+                          - columnheader "业务标题" [ref=f2e399]
+                          - columnheader "业务类型" [ref=f2e400]
+                          - columnheader "申请人" [ref=f2e401]
+                          - columnheader "申请部门" [ref=f2e402]
+                          - columnheader "优先级" [ref=f2e403]
+                          - columnheader "处理状态" [ref=f2e404]
+                          - columnheader "请求描述" [ref=f2e405]
+                          - columnheader "更新时间" [ref=f2e406]
+                          - columnheader "操作" [ref=f2e407]
+                      - rowgroup [ref=f2e408]:
+                        - row [aria-hidden] [ref=f2e1281]:
+                          - cell [ref=f2e1282]
+                        - row [ref=f2e1283]:
+                          - cell [ref=f2e1284]:
+                            - checkbox "选择第 77 行" [ref=f2e1287] [cursor=pointer]
+                          - cell "77" [ref=f2e1288]
+                          - cell "VQ-000077" [ref=f2e1290]:
+                            - generic "VQ-000077" [ref=f2e1292]
+                          - cell "年度预算执行报表（虚拟第 77 条）" [ref=f2e1293]:
+                            - generic "年度预算执行报表（虚拟第 77 条）" [ref=f2e1295]
+                          - cell "报表导出" [ref=f2e1296]
+                          - cell "赵博" [ref=f2e1298]
+                          - cell "华东大区" [ref=f2e1300]
+                          - cell "高" [ref=f2e1302]
+                          - cell "已完成" [ref=f2e1305]
+                          - cell "年度预算执行报表的虚拟滚动演示记录，序号为 77，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1308]
+                          - cell "2026-08-31 11:36" [ref=f2e1311]
+                          - cell [ref=f2e1313]:
+                            - button "查看" [ref=f2e1315] [cursor=pointer]
+                        - row [ref=f2e1317]:
+                          - cell [ref=f2e1318]:
+                            - checkbox "选择第 78 行" [ref=f2e1321] [cursor=pointer]
+                          - cell "78" [ref=f2e1322]
+                          - cell "VQ-000078" [ref=f2e1324]:
+                            - generic "VQ-000078" [ref=f2e1326]
+                          - cell "测试环境权限复核（虚拟第 78 条）" [ref=f2e1327]:
+                            - generic "测试环境权限复核（虚拟第 78 条）" [ref=f2e1329]
+                          - cell "权限复核" [ref=f2e1330]
+                          - cell "孙怡" [ref=f2e1332]
+                          - cell "财务部" [ref=f2e1334]
+                          - cell "中" [ref=f2e1336]
+                          - cell "已完成" [ref=f2e1339]
+                          - cell "测试环境权限复核的虚拟滚动演示记录，序号为 78，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1342]
+                          - cell "2026-08-30 17:04" [ref=f2e1345]
+                          - cell [ref=f2e1347]:
+                            - button "查看" [ref=f2e1349] [cursor=pointer]
+                        - row [ref=f2e1351]:
+                          - cell [ref=f2e1352]:
+                            - checkbox "选择第 79 行" [ref=f2e1355] [cursor=pointer]
+                          - cell "79" [ref=f2e1356]
+                          - cell "VQ-000079" [ref=f2e1358]:
+                            - generic "VQ-000079" [ref=f2e1360]
+                          - cell "供应链商品数据同步（虚拟第 79 条）" [ref=f2e1361]:
+                            - generic "供应链商品数据同步（虚拟第 79 条）" [ref=f2e1363]
+                          - cell "数据同步" [ref=f2e1364]
+                          - cell "郭洋" [ref=f2e1366]
+                          - cell "供应链部" [ref=f2e1368]
+                          - cell "低" [ref=f2e1370]
+                          - cell "处理失败" [ref=f2e1373]
+                          - cell "供应链商品数据同步的虚拟滚动演示记录，序号为 79，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1376]
+                          - cell "2026-08-30 13:48" [ref=f2e1379]
+                          - cell [ref=f2e1381]:
+                            - button "查看" [ref=f2e1383] [cursor=pointer]
+                        - row [ref=f2e1385]:
+                          - cell [ref=f2e1386]:
+                            - checkbox "选择第 80 行" [ref=f2e1389] [cursor=pointer]
+                          - cell "80" [ref=f2e1390]
+                          - cell "VQ-000080" [ref=f2e1392]:
+                            - generic "VQ-000080" [ref=f2e1394]
+                          - cell "重点客户经营分析报表（虚拟第 80 条）" [ref=f2e1395]:
+                            - generic "重点客户经营分析报表（虚拟第 80 条）" [ref=f2e1397]
+                          - cell "报表导出" [ref=f2e1398]
+                          - cell "马超" [ref=f2e1400]
+                          - cell "人力资源部" [ref=f2e1402]
+                          - cell "高" [ref=f2e1404]
+                          - cell "待处理" [ref=f2e1407]
+                          - cell "重点客户经营分析报表的虚拟滚动演示记录，序号为 80，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1410]
+                          - cell "2026-08-30 09:27" [ref=f2e1413]
+                          - cell [ref=f2e1415]:
+                            - button "查看" [ref=f2e1417] [cursor=pointer]
+                        - row [ref=f2e1419]:
+                          - cell [ref=f2e1420]:
+                            - checkbox "选择第 81 行" [ref=f2e1423] [cursor=pointer]
+                          - cell "81" [ref=f2e1424]
+                          - cell "VQ-000081" [ref=f2e1426]:
+                            - generic "VQ-000081" [ref=f2e1428]
+                          - cell "华东区域销售数据同步（虚拟第 81 条）" [ref=f2e1429]:
+                            - generic "华东区域销售数据同步（虚拟第 81 条）" [ref=f2e1431]
+                          - cell "数据同步" [ref=f2e1432]
+                          - cell "王晓敏" [ref=f2e1434]
+                          - cell "华东大区" [ref=f2e1436]
+                          - cell "高" [ref=f2e1438]
+                          - cell "处理中" [ref=f2e1441]
+                          - cell "华东区域销售数据同步的虚拟滚动演示记录，序号为 81，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1444]
+                          - cell "2026-09-08 10:26" [ref=f2e1447]
+                          - cell [ref=f2e1449]:
+                            - button "查看" [ref=f2e1451] [cursor=pointer]
+                        - row [ref=f2e1453]:
+                          - cell [ref=f2e1454]:
+                            - checkbox "选择第 82 行" [ref=f2e1457] [cursor=pointer]
+                          - cell "82" [ref=f2e1458]
+                          - cell "VQ-000082" [ref=f2e1460]:
+                            - generic "VQ-000082" [ref=f2e1462]
+                          - cell "8 月经营分析报表（虚拟第 82 条）" [ref=f2e1463]:
+                            - generic "8 月经营分析报表（虚拟第 82 条）" [ref=f2e1465]
+                          - cell "报表导出" [ref=f2e1466]
+                          - cell "李晨" [ref=f2e1468]
+                          - cell "财务部" [ref=f2e1470]
+                          - cell "中" [ref=f2e1472]
+                          - cell "已完成" [ref=f2e1475]
+                          - cell "8 月经营分析报表的虚拟滚动演示记录，序号为 82，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1478]
+                          - cell "2026-09-08 09:42" [ref=f2e1481]
+                          - cell [ref=f2e1483]:
+                            - button "查看" [ref=f2e1485] [cursor=pointer]
+                        - row [ref=f2e1487]:
+                          - cell [ref=f2e1488]:
+                            - checkbox "选择第 83 行" [ref=f2e1491] [cursor=pointer]
+                          - cell "83" [ref=f2e1492]
+                          - cell "VQ-000083" [ref=f2e1494]:
+                            - generic "VQ-000083" [ref=f2e1496]
+                          - cell "供应链管理员权限复核（虚拟第 83 条）" [ref=f2e1497]:
+                            - generic "供应链管理员权限复核（虚拟第 83 条）" [ref=f2e1499]
+                          - cell "权限复核" [ref=f2e1500]
+                          - cell "周航" [ref=f2e1502]
+                          - cell "供应链部" [ref=f2e1504]
+                          - cell "低" [ref=f2e1506]
+                          - cell "待处理" [ref=f2e1509]
+                          - cell "供应链管理员权限复核的虚拟滚动演示记录，序号为 83，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1512]
+                          - cell "2026-09-07 17:18" [ref=f2e1515]
+                          - cell [ref=f2e1517]:
+                            - button "查看" [ref=f2e1519] [cursor=pointer]
+                        - row [ref=f2e1521]:
+                          - cell [ref=f2e1522]:
+                            - checkbox "选择第 84 行" [ref=f2e1525] [cursor=pointer]
+                          - cell "84" [ref=f2e1526]
+                          - cell "VQ-000084" [ref=f2e1528]:
+                            - generic "VQ-000084" [ref=f2e1530]
+                          - cell "门店库存明细导出（虚拟第 84 条）" [ref=f2e1531]:
+                            - generic "门店库存明细导出（虚拟第 84 条）" [ref=f2e1533]
+                          - cell "报表导出" [ref=f2e1534]
+                          - cell "陈璐" [ref=f2e1536]
+                          - cell "人力资源部" [ref=f2e1538]
+                          - cell "高" [ref=f2e1540]
+                          - cell "已完成" [ref=f2e1543]
+                          - cell "门店库存明细导出的虚拟滚动演示记录，序号为 84，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1546]
+                          - cell "2026-09-07 16:03" [ref=f2e1549]
+                          - cell [ref=f2e1551]:
+                            - button "查看" [ref=f2e1553] [cursor=pointer]
+                        - row [ref=f2e1555]:
+                          - cell [ref=f2e1556]:
+                            - checkbox "选择第 85 行" [ref=f2e1559] [cursor=pointer]
+                          - cell "85" [ref=f2e1560]
+                          - cell "VQ-000085" [ref=f2e1562]:
+                            - generic "VQ-000085" [ref=f2e1564]
+                          - cell "客户主数据同步（虚拟第 85 条）" [ref=f2e1565]:
+                            - generic "客户主数据同步（虚拟第 85 条）" [ref=f2e1567]
+                          - cell "数据同步" [ref=f2e1568]
+                          - cell "赵博" [ref=f2e1570]
+                          - cell "华东大区" [ref=f2e1572]
+                          - cell "中" [ref=f2e1574]
+                          - cell "处理失败" [ref=f2e1577]
+                          - cell "客户主数据同步的虚拟滚动演示记录，序号为 85，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1580]
+                          - cell "2026-09-07 14:37" [ref=f2e1583]
+                          - cell [ref=f2e1585]:
+                            - button "查看" [ref=f2e1587] [cursor=pointer]
+                        - row [ref=f2e1589]:
+                          - cell [ref=f2e1590]:
+                            - checkbox "选择第 86 行" [ref=f2e1593] [cursor=pointer]
+                          - cell "86" [ref=f2e1594]
+                          - cell "VQ-000086" [ref=f2e1596]:
+                            - generic "VQ-000086" [ref=f2e1598]
+                          - cell "财务只读权限复核（虚拟第 86 条）" [ref=f2e1599]:
+                            - generic "财务只读权限复核（虚拟第 86 条）" [ref=f2e1601]
+                          - cell "权限复核" [ref=f2e1602]
+                          - cell "孙怡" [ref=f2e1604]
+                          - cell "财务部" [ref=f2e1606]
+                          - cell "低" [ref=f2e1608]
+                          - cell "已完成" [ref=f2e1611]
+                          - cell "财务只读权限复核的虚拟滚动演示记录，序号为 86，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1614]
+                          - cell "2026-09-07 11:24" [ref=f2e1617]
+                          - cell [ref=f2e1619]:
+                            - button "查看" [ref=f2e1621] [cursor=pointer]
+                        - row [ref=f2e1623]:
+                          - cell [ref=f2e1624]:
+                            - checkbox "选择第 87 行" [ref=f2e1627] [cursor=pointer]
+                          - cell "87" [ref=f2e1628]
+                          - cell "VQ-000087" [ref=f2e1630]:
+                            - generic "VQ-000087" [ref=f2e1632]
+                          - cell "营销活动数据同步（虚拟第 87 条）" [ref=f2e1633]:
+                            - generic "营销活动数据同步（虚拟第 87 条）" [ref=f2e1635]
+                          - cell "数据同步" [ref=f2e1636]
+                          - cell "郭洋" [ref=f2e1638]
+                          - cell "供应链部" [ref=f2e1640]
+                          - cell "高" [ref=f2e1642]
+                          - cell "处理中" [ref=f2e1645]
+                          - cell "营销活动数据同步的虚拟滚动演示记录，序号为 87，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1648]
+                          - cell "2026-09-06 18:09" [ref=f2e1651]
+                          - cell [ref=f2e1653]:
+                            - button "查看" [ref=f2e1655] [cursor=pointer]
+                        - row [ref=f2e1657]:
+                          - cell [ref=f2e1658]:
+                            - checkbox "选择第 88 行" [ref=f2e1661] [cursor=pointer]
+                          - cell "88" [ref=f2e1662]
+                          - cell "VQ-000088" [ref=f2e1664]:
+                            - generic "VQ-000088" [ref=f2e1666]
+                          - cell "区域费用报表导出（虚拟第 88 条）" [ref=f2e1667]:
+                            - generic "区域费用报表导出（虚拟第 88 条）" [ref=f2e1669]
+                          - cell "报表导出" [ref=f2e1670]
+                          - cell "马超" [ref=f2e1672]
+                          - cell "人力资源部" [ref=f2e1674]
+                          - cell "中" [ref=f2e1676]
+                          - cell "待处理" [ref=f2e1679]
+                          - cell "区域费用报表导出的虚拟滚动演示记录，序号为 88，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1682]
+                          - cell "2026-09-06 15:46" [ref=f2e1685]
+                          - cell [ref=f2e1687]:
+                            - button "查看" [ref=f2e1689] [cursor=pointer]
+                        - row [ref=f2e1691]:
+                          - cell [ref=f2e1692]:
+                            - checkbox "选择第 89 行" [ref=f2e1695] [cursor=pointer]
+                          - cell "89" [ref=f2e1696]
+                          - cell "VQ-000089" [ref=f2e1698]:
+                            - generic "VQ-000089" [ref=f2e1700]
+                          - cell "销售目标达成率报表（虚拟第 89 条）" [ref=f2e1701]:
+                            - generic "销售目标达成率报表（虚拟第 89 条）" [ref=f2e1703]
+                          - cell "报表导出" [ref=f2e1704]
+                          - cell "王晓敏" [ref=f2e1706]
+                          - cell "华东大区" [ref=f2e1708]
+                          - cell "低" [ref=f2e1710]
+                          - cell "已完成" [ref=f2e1713]
+                          - cell "销售目标达成率报表的虚拟滚动演示记录，序号为 89，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1716]
+                          - cell "2026-09-06 13:22" [ref=f2e1719]
+                          - cell [ref=f2e1721]:
+                            - button "查看" [ref=f2e1723] [cursor=pointer]
+                        - row [ref=f2e1725]:
+                          - cell [ref=f2e1726]:
+                            - checkbox "选择第 90 行" [ref=f2e1729] [cursor=pointer]
+                          - cell "90" [ref=f2e1730]
+                          - cell "VQ-000090" [ref=f2e1732]:
+                            - generic "VQ-000090" [ref=f2e1734]
+                          - cell "华南区域客户主数据同步（虚拟第 90 条）" [ref=f2e1735]:
+                            - generic "华南区域客户主数据同步（虚拟第 90 条）" [ref=f2e1737]
+                          - cell "数据同步" [ref=f2e1738]
+                          - cell "李晨" [ref=f2e1740]
+                          - cell "财务部" [ref=f2e1742]
+                          - cell "高" [ref=f2e1744]
+                          - cell "处理中" [ref=f2e1747]
+                          - cell "华南区域客户主数据同步的虚拟滚动演示记录，序号为 90，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1750]
+                          - cell "2026-09-06 10:08" [ref=f2e1753]
+                          - cell [ref=f2e1755]:
+                            - button "查看" [ref=f2e1757] [cursor=pointer]
+                        - row [ref=f2e1759]:
+                          - cell [ref=f2e1760]:
+                            - checkbox "选择第 91 行" [ref=f2e1763] [cursor=pointer]
+                          - cell "91" [ref=f2e1764]
+                          - cell "VQ-000091" [ref=f2e1766]:
+                            - generic "VQ-000091" [ref=f2e1768]
+                          - cell "离职员工权限回收（虚拟第 91 条）" [ref=f2e1769]:
+                            - generic "离职员工权限回收（虚拟第 91 条）" [ref=f2e1771]
+                          - cell "权限复核" [ref=f2e1772]
+                          - cell "周航" [ref=f2e1774]
+                          - cell "供应链部" [ref=f2e1776]
+                          - cell "中" [ref=f2e1778]
+                          - cell "已完成" [ref=f2e1781]
+                          - cell "离职员工权限回收的虚拟滚动演示记录，序号为 91，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1784]
+                          - cell "2026-09-05 17:41" [ref=f2e1787]
+                          - cell [ref=f2e1789]:
+                            - button "查看" [ref=f2e1791] [cursor=pointer]
+                        - row [ref=f2e1793]:
+                          - cell [ref=f2e1794]:
+                            - checkbox "选择第 92 行" [ref=f2e1797] [cursor=pointer]
+                          - cell "92" [ref=f2e1798]
+                          - cell "VQ-000092" [ref=f2e1800]:
+                            - generic "VQ-000092" [ref=f2e1802]
+                          - cell "采购订单异常导出（虚拟第 92 条）" [ref=f2e1803]:
+                            - generic "采购订单异常导出（虚拟第 92 条）" [ref=f2e1805]
+                          - cell "报表导出" [ref=f2e1806]
+                          - cell "陈璐" [ref=f2e1808]
+                          - cell "人力资源部" [ref=f2e1810]
+                          - cell "低" [ref=f2e1812]
+                          - cell "处理失败" [ref=f2e1815]
+                          - cell "采购订单异常导出的虚拟滚动演示记录，序号为 92，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1818]
+                          - cell "2026-09-05 15:19" [ref=f2e1821]
+                          - cell [ref=f2e1823]:
+                            - button "查看" [ref=f2e1825] [cursor=pointer]
+                        - row [ref=f2e1827]:
+                          - cell [ref=f2e1828]:
+                            - checkbox "选择第 93 行" [ref=f2e1831] [cursor=pointer]
+                          - cell "93" [ref=f2e1832]
+                          - cell "VQ-000093" [ref=f2e1834]:
+                            - generic "VQ-000093" [ref=f2e1836]
+                          - cell "海外渠道数据同步（虚拟第 93 条）" [ref=f2e1837]:
+                            - generic "海外渠道数据同步（虚拟第 93 条）" [ref=f2e1839]
+                          - cell "数据同步" [ref=f2e1840]
+                          - cell "赵博" [ref=f2e1842]
+                          - cell "华东大区" [ref=f2e1844]
+                          - cell "高" [ref=f2e1846]
+                          - cell "待处理" [ref=f2e1849]
+                          - cell "海外渠道数据同步的虚拟滚动演示记录，序号为 93，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1852]
+                          - cell "2026-09-05 13:56" [ref=f2e1855]
+                          - cell [ref=f2e1857]:
+                            - button "查看" [ref=f2e1859] [cursor=pointer]
+                        - row [ref=f2e1861]:
+                          - cell [ref=f2e1862]:
+                            - checkbox "选择第 94 行" [ref=f2e1865] [cursor=pointer]
+                          - cell "94" [ref=f2e1866]
+                          - cell "VQ-000094" [ref=f2e1868]:
+                            - generic "VQ-000094" [ref=f2e1870]
+                          - cell "应用管理员权限复核（虚拟第 94 条）" [ref=f2e1871]:
+                            - generic "应用管理员权限复核（虚拟第 94 条）" [ref=f2e1873]
+                          - cell "权限复核" [ref=f2e1874]
+                          - cell "孙怡" [ref=f2e1876]
+                          - cell "财务部" [ref=f2e1878]
+                          - cell "中" [ref=f2e1880]
+                          - cell "处理中" [ref=f2e1883]
+                          - cell "应用管理员权限复核的虚拟滚动演示记录，序号为 94，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1886]
+                          - cell "2026-09-05 11:32" [ref=f2e1889]
+                          - cell [ref=f2e1891]:
+                            - button "查看" [ref=f2e1893] [cursor=pointer]
+                        - row [ref=f2e1895]:
+                          - cell [ref=f2e1896]:
+                            - checkbox "选择第 95 行" [ref=f2e1899] [cursor=pointer]
+                          - cell "95" [ref=f2e1900]
+                          - cell "VQ-000095" [ref=f2e1902]:
+                            - generic "VQ-000095" [ref=f2e1904]
+                          - cell "月度财务报表导出（虚拟第 95 条）" [ref=f2e1905]:
+                            - generic "月度财务报表导出（虚拟第 95 条）" [ref=f2e1907]
+                          - cell "报表导出" [ref=f2e1908]
+                          - cell "郭洋" [ref=f2e1910]
+                          - cell "供应链部" [ref=f2e1912]
+                          - cell "低" [ref=f2e1914]
+                          - cell "已完成" [ref=f2e1917]
+                          - cell "月度财务报表导出的虚拟滚动演示记录，序号为 95，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1920]
+                          - cell "2026-09-05 09:18" [ref=f2e1923]
+                          - cell [ref=f2e1925]:
+                            - button "查看" [ref=f2e1927] [cursor=pointer]
+                        - row [ref=f2e1929]:
+                          - cell [ref=f2e1930]:
+                            - checkbox "选择第 96 行" [ref=f2e1933] [cursor=pointer]
+                          - cell "96" [ref=f2e1934]
+                          - cell "VQ-000096" [ref=f2e1936]:
+                            - generic "VQ-000096" [ref=f2e1938]
+                          - cell "仓储库存数据同步（虚拟第 96 条）" [ref=f2e1939]:
+                            - generic "仓储库存数据同步（虚拟第 96 条）" [ref=f2e1941]
+                          - cell "数据同步" [ref=f2e1942]
+                          - cell "马超" [ref=f2e1944]
+                          - cell "人力资源部" [ref=f2e1946]
+                          - cell "高" [ref=f2e1948]
+                          - cell "已完成" [ref=f2e1951]
+                          - cell "仓储库存数据同步的虚拟滚动演示记录，序号为 96，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1954]
+                          - cell "2026-09-04 18:27" [ref=f2e1957]
+                          - cell [ref=f2e1959]:
+                            - button "查看" [ref=f2e1961] [cursor=pointer]
+                        - row [ref=f2e1963]:
+                          - cell [ref=f2e1964]:
+                            - checkbox "选择第 97 行" [ref=f2e1967] [cursor=pointer]
+                          - cell "97" [ref=f2e1968]
+                          - cell "VQ-000097" [ref=f2e1970]:
+                            - generic "VQ-000097" [ref=f2e1972]
+                          - cell "区域经营看板报表（虚拟第 97 条）" [ref=f2e1973]:
+                            - generic "区域经营看板报表（虚拟第 97 条）" [ref=f2e1975]
+                          - cell "报表导出" [ref=f2e1976]
+                          - cell "王晓敏" [ref=f2e1978]
+                          - cell "华东大区" [ref=f2e1980]
+                          - cell "中" [ref=f2e1982]
+                          - cell "处理中" [ref=f2e1985]
+                          - cell "区域经营看板报表的虚拟滚动演示记录，序号为 97，用于验证大量数据下的快速渲染与滚动。" [ref=f2e1988]
+                          - cell "2026-09-04 16:45" [ref=f2e1991]
+                          - cell [ref=f2e1993]:
+                            - button "查看" [ref=f2e1995] [cursor=pointer]
+                        - row [ref=f2e1997]:
+                          - cell [ref=f2e1998]:
+                            - checkbox "选择第 98 行" [ref=f2e2001] [cursor=pointer]
+                          - cell "98" [ref=f2e2002]
+                          - cell "VQ-000098" [ref=f2e2004]:
+                            - generic "VQ-000098" [ref=f2e2006]
+                          - cell "研发环境权限复核（虚拟第 98 条）" [ref=f2e2007]:
+                            - generic "研发环境权限复核（虚拟第 98 条）" [ref=f2e2009]
+                          - cell "权限复核" [ref=f2e2010]
+                          - cell "李晨" [ref=f2e2012]
+                          - cell "财务部" [ref=f2e2014]
+                          - cell "低" [ref=f2e2016]
+                          - cell "待处理" [ref=f2e2019]
+                          - cell "研发环境权限复核的虚拟滚动演示记录，序号为 98，用于验证大量数据下的快速渲染与滚动。" [ref=f2e2022]
+                          - cell "2026-09-04 14:06" [ref=f2e2025]
+                          - cell [ref=f2e2027]:
+                            - button "查看" [ref=f2e2029] [cursor=pointer]
+                        - row [ref=f2e2031]:
+                          - cell [ref=f2e2032]:
+                            - checkbox "选择第 99 行" [ref=f2e2035] [cursor=pointer]
+                          - cell "99" [ref=f2e2036]
+                          - cell "VQ-000099" [ref=f2e2038]:
+                            - generic "VQ-000099" [ref=f2e2040]
+                          - cell "供应商档案数据同步（虚拟第 99 条）" [ref=f2e2041]:
+                            - generic "供应商档案数据同步（虚拟第 99 条）" [ref=f2e2043]
+                          - cell "数据同步" [ref=f2e2044]
+                          - cell "周航" [ref=f2e2046]
+                          - cell "供应链部" [ref=f2e2048]
+                          - cell "高" [ref=f2e2050]
+                          - cell "已完成" [ref=f2e2053]
+                          - cell "供应商档案数据同步的虚拟滚动演示记录，序号为 99，用于验证大量数据下的快速渲染与滚动。" [ref=f2e2056]
+                          - cell "2026-09-04 11:52" [ref=f2e2059]
+                          - cell [ref=f2e2061]:
+                            - button "查看" [ref=f2e2063] [cursor=pointer]
+                        - row [ref=f2e2065]:
+                          - cell [ref=f2e2066]:
+                            - checkbox "选择第 100 行" [ref=f2e2069] [cursor=pointer]
+                          - cell "100" [ref=f2e2070]
+                          - cell "VQ-000100" [ref=f2e2072]:
+                            - generic "VQ-000100" [ref=f2e2074]
+                          - cell "季度费用明细导出（虚拟第 100 条）" [ref=f2e2075]:
+                            - generic "季度费用明细导出（虚拟第 100 条）" [ref=f2e2077]
+                          - cell "报表导出" [ref=f2e2078]
+                          - cell "陈璐" [ref=f2e2080]
+                          - cell "人力资源部" [ref=f2e2082]
+                          - cell "中" [ref=f2e2084]
+                          - cell "处理失败" [ref=f2e2087]
+                          - cell "季度费用明细导出的虚拟滚动演示记录，序号为 100，用于验证大量数据下的快速渲染与滚动。" [ref=f2e2090]
+                          - cell "2026-09-04 09:35" [ref=f2e2093]
+                          - cell [ref=f2e2095]:
+                            - button "查看" [ref=f2e2097] [cursor=pointer]
+                - generic [ref=f2e1228]:
+                  - strong [ref=f2e1230]: 本页合计 100 条
+                  - generic [ref=f2e1231]: 待处理 20 条
+                  - generic [ref=f2e1232]: 处理中 25 条
+                  - generic [ref=f2e1233]: 已完成 40 条
+                  - generic [ref=f2e1234]: 处理失败 15 条
+                  - generic [ref=f2e1235]: 已选 0 条
+                - list [ref=f2e1237]:
+                  - listitem [ref=f2e1238]: 共 10000 条
+                  - listitem [ref=f2e1239]:
+                    - button "上一页" [disabled] [ref=f2e1240]:
+                      - img "left" [ref=f2e1241]
+                  - listitem "1" [ref=f2e1244] [cursor=pointer]:
+                    - button "页 1" [ref=f2e1245]: "1"
+                  - listitem "2" [ref=f2e1246] [cursor=pointer]:
+                    - button "页 2" [ref=f2e1247]: "2"
+                  - listitem "3" [ref=f2e1248] [cursor=pointer]:
+                    - button "页 3" [ref=f2e1249]: "3"
+                  - listitem "4" [ref=f2e1250] [cursor=pointer]:
+                    - button "页 4" [ref=f2e1251]: "4"
+                  - listitem "5" [ref=f2e1252] [cursor=pointer]:
+                    - button "页 5" [ref=f2e1253]: "5"
+                  - listitem [ref=f2e1254] [cursor=pointer]:
+                    - button "向后 5 页" [ref=f2e1255]:
+                      - generic [ref=f2e1256]:
+                        - img "double-right" [ref=f2e1257]
+                        - img "ellipsis" [ref=f2e1261]
+                  - listitem "100" [ref=f2e1264] [cursor=pointer]:
+                    - button "页 100" [ref=f2e1265]: "100"
+                  - listitem [ref=f2e1266] [cursor=pointer]:
+                    - button "下一页" [ref=f2e1267]:
+                      - img "right" [ref=f2e1268]
+                  - listitem [ref=f2e1271]:
+                    - generic "100 条/页" [ref=f2e1273]:
+                      - text: 100 条/页
+                      - combobox "页码" [ref=f2e1274]
+                    - generic [ref=f2e1279]:
+                      - text: 跳至
+                      - textbox "页" [ref=f2e1280]
+                      - text: 页
+  - alert [ref=f2e2099]:
+    - generic [ref=f2e2100]:
+      - img "info-circle" [ref=f2e2102]
+      - generic [ref=f2e2105]: 已定位到当前页第 100 行

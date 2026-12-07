@@ -3,21 +3,28 @@ import {
   App as AntApp,
   Button,
   Card,
-  Table,
+  Checkbox,
+  Empty,
+  Pagination,
   Tag,
   Typography
 } from 'antd'
-import type { TableColumnsType, TableProps, TableRef } from 'antd'
+import type { TableColumnsType } from 'antd'
+import { useTable } from '@tanstack/react-table'
 import { useCallback, useMemo, useRef, useState, type Key } from 'react'
 import { queryVirtualData } from '@/api'
 import { EllipsisParagraph } from '@/components/ellipsisParagraph'
 import { QueryForm } from '@/components/queryForm'
 import type { QueryFormField } from '@/components/queryForm'
-import { getTableHeaderSearchProps } from '@/components/tableHeaderSearch'
 import { TableContainer } from '@/components/tableContainer'
+import { TanstackTable } from '@/components/tanstackTable'
+import type { TanstackTableRef } from '@/components/tanstackTable'
 import { TableToolbar } from '@/components/tableToolbar'
-import { VirtualTable } from '@/components/virtualTable'
-import { useTablePagination, useTableQuery, useTableSettings } from '@/hooks'
+import {
+  useTablePagination,
+  useTableQuery,
+  useTableSettings
+} from '@/hooks'
 import type {
   QueryCategory,
   QueryPriority,
@@ -27,6 +34,10 @@ import type {
   VirtualQueryRow
 } from '@/pages/system/virtualQuery/data'
 import { QueryContainer } from '@/components/queryContainer'
+import {
+  appTableFeatures,
+  toTanstackColumnDefs
+} from '@/components/tanstackTable/utils'
 
 interface VirtualQueryFormValues {
   keyword?: string
@@ -43,6 +54,8 @@ interface VirtualQueryRequestValues extends VirtualQueryFormValues {
   pageSize: number
   pageCurrent: number
 }
+
+const SELECTION_COLUMN_WIDTH = 48
 
 const initialQueryValues: VirtualQueryRequestValues = {
   pageSize: 100,
@@ -187,7 +200,7 @@ function renderCellText(value: string) {
 export default function VirtualQueryPage() {
   const { message } = AntApp.useApp()
   const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
-  const tableRef = useRef<TableRef>(null)
+  const tableRef = useRef<TanstackTableRef>(null)
   const queryRequest = useCallback(
     (values: VirtualQueryRequestValues, signal?: AbortSignal) =>
       queryVirtualData(toVirtualQueryFilters(values), signal),
@@ -308,21 +321,6 @@ export default function VirtualQueryPage() {
     [handleView]
   )
   const tableSettings = useTableSettings<VirtualQueryRow>({ columns })
-  const rowSelection = useMemo<
-    TableProps<VirtualQueryRow>['rowSelection']
-  >(
-    () => ({
-      align: 'center',
-      fixed: true,
-      preserveSelectedRowKeys: true,
-      selectedRowKeys,
-      type: 'checkbox',
-      onChange: (nextSelectedRowKeys) => {
-        setSelectedRowKeys(nextSelectedRowKeys)
-      }
-    }),
-    [selectedRowKeys]
-  )
   const {
     dataSource,
     total,
@@ -336,50 +334,20 @@ export default function VirtualQueryPage() {
     query: queryRequest,
     onError: handleQueryError
   })
-  const renderSummary = useCallback(
-    (pageData: readonly VirtualQueryRow[]) => {
-      const statusCounts: Record<QueryStatus, number> = {
-        pending: 0,
-        processing: 0,
-        completed: 0,
-        failed: 0
-      }
+  const statusCounts = useMemo<Record<QueryStatus, number>>(() => {
+    const counts: Record<QueryStatus, number> = {
+      pending: 0,
+      processing: 0,
+      completed: 0,
+      failed: 0
+    }
 
-      pageData.forEach((record) => {
-        statusCounts[record.status] += 1
-      })
+    dataSource.forEach((row) => {
+      counts[row.status] += 1
+    })
 
-      return (
-        <Table.Summary fixed>
-          <Table.Summary.Row>
-            <Table.Summary.Cell index={0} colSpan={tableSettings.tableColumns.length + 1}>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                <Typography.Text strong>
-                  本页合计 {pageData.length} 条
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  待处理 {statusCounts.pending} 条
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  处理中 {statusCounts.processing} 条
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  已完成 {statusCounts.completed} 条
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  处理失败 {statusCounts.failed} 条
-                </Typography.Text>
-                <Typography.Text type="secondary">
-                  已选 {selectedRowKeys.length} 条
-                </Typography.Text>
-              </div>
-            </Table.Summary.Cell>
-          </Table.Summary.Row>
-        </Table.Summary>
-      )
-    },
-    [selectedRowKeys.length, tableSettings.tableColumns.length]
-  )
+    return counts
+  }, [dataSource])
   const { pagination, pageSize, resetPagination } = useTablePagination({
     total,
     defaultPageCurrent: initialQueryValues.pageCurrent,
@@ -424,16 +392,46 @@ export default function VirtualQueryPage() {
 
         return {
           ...column,
-          ...getTableHeaderSearchProps<VirtualQueryRow>({
-            loading,
+          search: {
             placeholder: `请输入${virtualQueryHeaderFilterLabels[filterKey]}`,
             value: lastValues[filterKey],
-            onChange: (value) => handleHeaderFilterChange(filterKey, value)
-          })
+            onChange: (value?: string) =>
+              handleHeaderFilterChange(filterKey, value)
+          }
         }
       }),
-    [handleHeaderFilterChange, lastValues, loading, tableSettings.tableColumns]
+    [handleHeaderFilterChange, lastValues, tableSettings.tableColumns]
   )
+  const tanstackColumns = useMemo(
+    () => toTanstackColumnDefs(resolvedTableColumns, loading),
+    [loading, resolvedTableColumns]
+  )
+  const table = useTable({
+    features: appTableFeatures,
+    columns: tanstackColumns,
+    data: dataSource,
+    state: { columnSizing: tableSettings.columnSizing },
+    onColumnSizingChange: tableSettings.onColumnSizingChange
+  })
+  const pageKeys: Key[] = dataSource.map((row) => row.id)
+  const selectedOnPage = pageKeys.filter((key) => selectedRowKeys.includes(key))
+  const allSelected = pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
+
+  function updatePageSelection(checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? [...currentKeys, ...pageKeys.filter((key) => !currentKeys.includes(key))]
+        : currentKeys.filter((key) => !pageKeys.includes(key))
+    )
+  }
+
+  function updateRowSelection(key: Key, checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? currentKeys.includes(key) ? currentKeys : [...currentKeys, key]
+        : currentKeys.filter((currentKey) => currentKey !== key)
+    )
+  }
 
   function handleQuery(values: VirtualQueryFormValues) {
     resetPagination()
@@ -460,7 +458,7 @@ export default function VirtualQueryPage() {
       return
     }
 
-    tableRef.current?.scrollTo({ index: targetIndex, align: 'start' })
+    tableRef.current?.scrollToRow(targetIndex)
     void message.info(`已定位到当前页第 ${targetIndex + 1} 行`)
   }
 
@@ -530,7 +528,7 @@ export default function VirtualQueryPage() {
             }
             extra={
               <Typography.Text type="secondary">
-                共 {total.toLocaleString()} 条 · 已启用虚拟滚动
+                共 {total.toLocaleString()} 条 · TanStack Table
               </Typography.Text>
             }
             onRefresh={() => {
@@ -540,18 +538,59 @@ export default function VirtualQueryPage() {
           />
         }
       >
-        <VirtualTable<VirtualQueryRow>
+        <TanstackTable
           ref={tableRef}
-          rowKey="id"
-          columns={resolvedTableColumns}
-          dataSource={dataSource}
+          table={table}
+          ariaLabel="虚拟数据列表"
+          density={tableSettings.density}
           loading={loading}
-          rowSelection={rowSelection}
-          summary={renderSummary}
-          size={tableSettings.density}
-          bordered
-          pagination={pagination}
-          scroll={{ x: tableSettings.tableScrollX }}
+          virtualized
+          selection={{
+            width: SELECTION_COLUMN_WIDTH,
+            header: (
+              <Checkbox
+                aria-label="选择当前页全部行"
+                checked={allSelected}
+                indeterminate={selectedOnPage.length > 0 && !allSelected}
+                disabled={!pageKeys.length}
+                onChange={(event) => updatePageSelection(event.target.checked)}
+              />
+            ),
+            renderCell: (row) => (
+              <Checkbox
+                aria-label={`选择第 ${row.index + 1} 行`}
+                checked={selectedRowKeys.includes(row.original.id)}
+                onChange={(event) => updateRowSelection(row.original.id, event.target.checked)}
+              />
+            )
+          }}
+          rowClassName={(row) =>
+            selectedRowKeys.includes(row.original.id) ? 'is-selected' : undefined
+          }
+          empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />}
+          summary={
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              <Typography.Text strong>
+                本页合计 {dataSource.length} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                待处理 {statusCounts.pending} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                处理中 {statusCounts.processing} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                已完成 {statusCounts.completed} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                处理失败 {statusCounts.failed} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                已选 {selectedRowKeys.length} 条
+              </Typography.Text>
+            </div>
+          }
+          footer={<Pagination {...pagination} />}
         />
       </TableContainer>
     </QueryContainer>

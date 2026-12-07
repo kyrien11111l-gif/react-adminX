@@ -7,20 +7,28 @@ import {
   App as AntApp,
   Button,
   Card,
+  Checkbox,
+  Empty,
   Input,
+  Pagination,
   Tag,
   Typography
 } from 'antd'
-import type { TableColumnsType, TableProps } from 'antd'
-import { useCallback, useMemo, useState, type Key } from 'react'
+import type { TableColumnsType } from 'antd'
+import { useTable } from '@tanstack/react-table'
+import {
+  useCallback,
+  useMemo,
+  useState,
+  type Key
+} from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { queryData } from '@/api'
-import { AutoHeightTable } from '@/components/autoHeightTable'
 import { EllipsisParagraph } from '@/components/ellipsisParagraph'
 import { QueryForm } from '@/components/queryForm'
 import type { QueryDateRangeValue, QueryFormField } from '@/components/queryForm'
-import { getTableHeaderSearchProps } from '@/components/tableHeaderSearch'
 import { TableContainer } from '@/components/tableContainer'
+import { TanstackTable } from '@/components/tanstackTable'
 import { TableToolbar } from '@/components/tableToolbar'
 import type { TableDensity } from '@/components/tableToolbar'
 import {
@@ -37,6 +45,10 @@ import {
   type QueryStatus
 } from '@/pages/system/query/data'
 import { QueryContainer } from '@/components/queryContainer'
+import {
+  appTableFeatures,
+  toTanstackColumnDefs
+} from '@/components/tanstackTable/utils'
 
 interface QueryFormValues {
   keyword?: string
@@ -380,26 +392,14 @@ export default function QueryPage() {
   )
   const {
     columnSettings,
+    columnSizing,
+    onColumnSizingChange,
     tableColumns,
-    tableScrollX,
     onColumnSettingsChange,
     resetColumnSettings
   } = useTableColumns<QueryRow>({
     columns
   })
-  const rowSelection = useMemo<TableProps<QueryRow>['rowSelection']>(
-    () => ({
-      align: 'center',
-      fixed: true,
-      preserveSelectedRowKeys: true,
-      selectedRowKeys,
-      type: 'checkbox',
-      onChange: (nextSelectedRowKeys) => {
-        setSelectedRowKeys(nextSelectedRowKeys)
-      }
-    }),
-    [selectedRowKeys]
-  )
   const {
     dataSource,
     total,
@@ -458,16 +458,46 @@ export default function QueryPage() {
 
         return {
           ...column,
-          ...getTableHeaderSearchProps<QueryRow>({
-            loading,
+          search: {
             placeholder: `请输入${queryHeaderFilterLabels[filterKey]}`,
             value: lastValues[filterKey],
-            onChange: (value) => handleHeaderFilterChange(filterKey, value)
-          })
+            onChange: (value?: string) =>
+              handleHeaderFilterChange(filterKey, value)
+          }
         }
       }),
-    [handleHeaderFilterChange, lastValues, loading, tableColumns]
+    [handleHeaderFilterChange, lastValues, tableColumns]
   )
+  const tanstackColumns = useMemo(
+    () => toTanstackColumnDefs(resolvedTableColumns, loading),
+    [loading, resolvedTableColumns]
+  )
+  const table = useTable({
+    features: appTableFeatures,
+    columns: tanstackColumns,
+    data: dataSource,
+    state: { columnSizing },
+    onColumnSizingChange
+  })
+  const pageKeys: Key[] = dataSource.map((row) => row.id)
+  const selectedOnPage = pageKeys.filter((key) => selectedRowKeys.includes(key))
+  const allSelected = pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
+
+  function updatePageSelection(checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? [...currentKeys, ...pageKeys.filter((key) => !currentKeys.includes(key))]
+        : currentKeys.filter((key) => !pageKeys.includes(key))
+    )
+  }
+
+  function updateRowSelection(key: Key, checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? currentKeys.includes(key) ? currentKeys : [...currentKeys, key]
+        : currentKeys.filter((currentKey) => currentKey !== key)
+    )
+  }
 
   function handleQuery(values: QueryFormValues) {
     resetPagination()
@@ -587,17 +617,35 @@ export default function QueryPage() {
           />
         }
       >
-        <AutoHeightTable<QueryRow>
-          rowKey="id"
-          tableLayout="fixed"
-          smoothSidebarResize
-          columns={resolvedTableColumns}
-          dataSource={dataSource}
+        <TanstackTable
+          table={table}
+          ariaLabel="业务查询结果"
+          density={density}
           loading={loading}
-          rowSelection={rowSelection}
-          size={density}
-          pagination={pagination}
-          scroll={{ x: tableScrollX }}
+          selection={{
+            width: 48,
+            header: (
+              <Checkbox
+                aria-label="选择当前页全部行"
+                checked={allSelected}
+                indeterminate={selectedOnPage.length > 0 && !allSelected}
+                disabled={!pageKeys.length}
+                onChange={(event) => updatePageSelection(event.target.checked)}
+              />
+            ),
+            renderCell: (row) => (
+              <Checkbox
+                aria-label={`选择第 ${row.index + 1} 行`}
+                checked={selectedRowKeys.includes(row.original.id)}
+                onChange={(event) => updateRowSelection(row.original.id, event.target.checked)}
+              />
+            )
+          }}
+          rowClassName={(row) =>
+            selectedRowKeys.includes(row.original.id) ? 'is-selected' : undefined
+          }
+          empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无查询结果" />}
+          footer={<Pagination {...pagination} />}
         />
       </TableContainer>
     </QueryContainer>

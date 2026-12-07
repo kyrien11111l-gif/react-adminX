@@ -155,7 +155,7 @@ export function TwoColumnNavigation({
       trigger={null}
       theme="light"
       aria-label="双列导航"
-      className="!fixed inset-y-0 start-0 z-20 h-dvh overflow-hidden !max-w-none !min-w-0 !flex-none !bg-[var(--ant-color-bg-container)] !transition-[width] motion-reduce:!transition-none max-[991px]:hidden"
+      className="h-full shrink-0 overflow-hidden !bg-[var(--ant-color-bg-container)] !transition-[width,min-width,max-width,flex-basis] motion-reduce:!transition-none"
       styles={{
         root: {
           boxShadow: token.boxShadowSecondary

@@ -132,9 +132,6 @@ export function App() {
             popupBg: 'var(--ant-color-bg-container)',
             subMenuItemBg: 'var(--ant-color-bg-container)',
             subMenuItemSelectedColor: lightNavigationToken.colorPrimary
-          },
-          Table: {
-            headerBorderRadius: 4
           }
         }
       }}

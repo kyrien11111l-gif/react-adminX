@@ -3,11 +3,14 @@ import {
   App as AntApp,
   Button,
   Card,
-  Table,
+  Checkbox,
+  Empty,
+  Pagination,
   Tag,
   Typography
 } from 'antd'
-import type { TableColumnsType, TableProps } from 'antd'
+import type { TableColumnsType } from 'antd'
+import { useTable } from '@tanstack/react-table'
 import {
   useCallback,
   useMemo,
@@ -19,7 +22,7 @@ import { EllipsisParagraph } from '@/components/ellipsisParagraph'
 import { QueryContainer } from '@/components/queryContainer'
 import { QueryForm } from '@/components/queryForm'
 import type { QueryFormField } from '@/components/queryForm'
-import { getTableHeaderSearchProps } from '@/components/tableHeaderSearch'
+import { TanstackTable } from '@/components/tanstackTable'
 import { TableToolbar } from '@/components/tableToolbar'
 import { useTablePagination, useTableQuery, useTableSettings } from '@/hooks'
 import type {
@@ -30,10 +33,13 @@ import type {
   VirtualQueryHeaderFilterKey,
   VirtualQueryRow
 } from '@/pages/system/virtualQuery/data'
+import {
+  appTableFeatures,
+  toTanstackColumnDefs
+} from '@/components/tanstackTable/utils'
 
 const SELECTION_COLUMN_WIDTH = 50
 const TABLE_SCROLL_X = 1798
-const TABLE_SCROLL_Y = 480
 
 type NativeTableFormValues = Pick<
   VirtualQueryFilters,
@@ -297,20 +303,6 @@ export default function NativeTablePage() {
     ],
     [handleView]
   )
-  const rowSelection = useMemo<TableProps<VirtualQueryRow>['rowSelection']>(
-    () => ({
-      align: 'center',
-      columnWidth: SELECTION_COLUMN_WIDTH,
-      fixed: true,
-      preserveSelectedRowKeys: true,
-      selectedRowKeys,
-      type: 'checkbox',
-      onChange: (nextSelectedRowKeys) => {
-        setSelectedRowKeys(nextSelectedRowKeys)
-      }
-    }),
-    [selectedRowKeys]
-  )
   const {
     dataSource,
     total,
@@ -369,18 +361,44 @@ export default function NativeTablePage() {
 
         return {
           ...optimizedColumn,
-          ...getTableHeaderSearchProps<VirtualQueryRow>({
-            loading,
+          search: {
             placeholder: `请输入${headerFilterLabels[filterKey]}`,
             value: lastValues[filterKey],
-            onChange: (value) => handleHeaderFilterChange(filterKey, value)
-          })
+            onChange: (value?: string) =>
+              handleHeaderFilterChange(filterKey, value)
+          }
         }
       }),
-    [columns, handleHeaderFilterChange, lastValues, loading]
+    [columns, handleHeaderFilterChange, lastValues]
   )
+  const tanstackColumns = useMemo(
+    () => toTanstackColumnDefs(resolvedTableColumns, loading),
+    [loading, resolvedTableColumns]
+  )
+  const table = useTable({
+    features: appTableFeatures,
+    columns: tanstackColumns,
+    data: dataSource
+  })
+  const pageKeys: Key[] = dataSource.map((row) => row.id)
+  const selectedOnPage = pageKeys.filter((key) => selectedRowKeys.includes(key))
+  const allSelected = pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
 
-  // 暂时停用 ResizeObserver 动态测量，使用固定的表格纵向滚动高度。
+  function updatePageSelection(checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? [...currentKeys, ...pageKeys.filter((key) => !currentKeys.includes(key))]
+        : currentKeys.filter((key) => !pageKeys.includes(key))
+    )
+  }
+
+  function updateRowSelection(key: Key, checked: boolean) {
+    setSelectedRowKeys((currentKeys) =>
+      checked
+        ? currentKeys.includes(key) ? currentKeys : [...currentKeys, key]
+        : currentKeys.filter((currentKey) => currentKey !== key)
+    )
+  }
 
   function handleQuery(values: NativeTableFormValues) {
     resetPagination()
@@ -413,33 +431,51 @@ export default function NativeTablePage() {
         />
       </Card>
 
-<TableToolbar
-            {...tableSettings.toolbarProps}
-            title="原生表格数据"
-            extra={
-              <Typography.Text type="secondary">
-                共 {total.toLocaleString()} 条
-              </Typography.Text>
-            }
-            onRefresh={() => {
-              void refresh()
-            }}
-            refreshing={loading}
-          />
+      <TableToolbar
+        {...tableSettings.toolbarProps}
+        title="原生表格数据"
+        extra={
+          <Typography.Text type="secondary">
+            共 {total.toLocaleString()} 条
+          </Typography.Text>
+        }
+        onRefresh={() => {
+          void refresh()
+        }}
+        refreshing={loading}
+      />
 
-          <Table<VirtualQueryRow>
-          rowKey="id"
-          tableLayout="fixed"
-          columns={resolvedTableColumns}
-          dataSource={dataSource}
-          loading={loading}
-          rowSelection={rowSelection}
-          size={tableSettings.density}
-          bordered
-          pagination={pagination}
-          scroll={{ x: TABLE_SCROLL_X, y: TABLE_SCROLL_Y }}
-          style={{ height: '100%' }}
-        />
+      <TanstackTable
+        table={table}
+        ariaLabel="原生表格数据"
+        density={tableSettings.density}
+        loading={loading}
+        minTableWidth={TABLE_SCROLL_X}
+        selection={{
+          width: SELECTION_COLUMN_WIDTH,
+          header: (
+            <Checkbox
+              aria-label="选择当前页全部行"
+              checked={allSelected}
+              indeterminate={selectedOnPage.length > 0 && !allSelected}
+              disabled={pageKeys.length === 0}
+              onChange={(event) => updatePageSelection(event.target.checked)}
+            />
+          ),
+          renderCell: (row) => (
+            <Checkbox
+              aria-label={`选择第 ${row.index + 1} 行`}
+              checked={selectedRowKeys.includes(row.original.id)}
+              onChange={(event) => updateRowSelection(row.original.id, event.target.checked)}
+            />
+          )
+        }}
+        rowClassName={(row) =>
+          selectedRowKeys.includes(row.original.id) ? 'is-selected' : undefined
+        }
+        empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />}
+        footer={<Pagination {...pagination} />}
+      />
     </QueryContainer>
   )
 }
