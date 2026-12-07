@@ -3,14 +3,11 @@ import {
   App as AntApp,
   Button,
   Card,
-  Checkbox,
   Empty,
-  Pagination,
   Tag,
   Typography
 } from 'antd'
 import type { TableColumnsType } from 'antd'
-import { useTable } from '@tanstack/react-table'
 import { useCallback, useMemo, useRef, useState, type Key } from 'react'
 import { queryVirtualData } from '@/api'
 import { EllipsisParagraph } from '@/components/ellipsisParagraph'
@@ -34,10 +31,6 @@ import type {
   VirtualQueryRow
 } from '@/pages/system/virtualQuery/data'
 import { QueryContainer } from '@/components/queryContainer'
-import {
-  appTableFeatures,
-  toTanstackColumnDefs
-} from '@/components/tanstackTable/utils'
 
 interface VirtualQueryFormValues {
   keyword?: string
@@ -402,37 +395,6 @@ export default function VirtualQueryPage() {
       }),
     [handleHeaderFilterChange, lastValues, tableSettings.tableColumns]
   )
-  const tanstackColumns = useMemo(
-    () => toTanstackColumnDefs(resolvedTableColumns, loading),
-    [loading, resolvedTableColumns]
-  )
-  const table = useTable({
-    features: appTableFeatures,
-    columns: tanstackColumns,
-    data: dataSource,
-    state: { columnSizing: tableSettings.columnSizing },
-    onColumnSizingChange: tableSettings.onColumnSizingChange
-  })
-  const pageKeys: Key[] = dataSource.map((row) => row.id)
-  const selectedOnPage = pageKeys.filter((key) => selectedRowKeys.includes(key))
-  const allSelected = pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
-
-  function updatePageSelection(checked: boolean) {
-    setSelectedRowKeys((currentKeys) =>
-      checked
-        ? [...currentKeys, ...pageKeys.filter((key) => !currentKeys.includes(key))]
-        : currentKeys.filter((key) => !pageKeys.includes(key))
-    )
-  }
-
-  function updateRowSelection(key: Key, checked: boolean) {
-    setSelectedRowKeys((currentKeys) =>
-      checked
-        ? currentKeys.includes(key) ? currentKeys : [...currentKeys, key]
-        : currentKeys.filter((currentKey) => currentKey !== key)
-    )
-  }
-
   function handleQuery(values: VirtualQueryFormValues) {
     resetPagination()
     void runQuery({
@@ -458,7 +420,7 @@ export default function VirtualQueryPage() {
       return
     }
 
-    tableRef.current?.scrollToRow(targetIndex)
+    tableRef.current?.scrollTo({ index: targetIndex, align: 'start' })
     void message.info(`已定位到当前页第 ${targetIndex + 1} 行`)
   }
 
@@ -540,35 +502,29 @@ export default function VirtualQueryPage() {
       >
         <TanstackTable
           ref={tableRef}
-          table={table}
+          columns={resolvedTableColumns}
+          dataSource={dataSource}
+          rowKey="id"
           ariaLabel="虚拟数据列表"
-          density={tableSettings.density}
+          bordered
+          size={tableSettings.density}
           loading={loading}
-          virtualized
-          selection={{
-            width: SELECTION_COLUMN_WIDTH,
-            header: (
-              <Checkbox
-                aria-label="选择当前页全部行"
-                checked={allSelected}
-                indeterminate={selectedOnPage.length > 0 && !allSelected}
-                disabled={!pageKeys.length}
-                onChange={(event) => updatePageSelection(event.target.checked)}
-              />
-            ),
-            renderCell: (row) => (
-              <Checkbox
-                aria-label={`选择第 ${row.index + 1} 行`}
-                checked={selectedRowKeys.includes(row.original.id)}
-                onChange={(event) => updateRowSelection(row.original.id, event.target.checked)}
+          virtual
+          onColumnSizingChange={tableSettings.onColumnSizingChange}
+          rowSelection={{
+            selectedRowKeys,
+            columnWidth: SELECTION_COLUMN_WIDTH,
+            onChange: (keys) => setSelectedRowKeys(keys)
+          }}
+          locale={{
+            emptyText: (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="暂无数据"
               />
             )
           }}
-          rowClassName={(row) =>
-            selectedRowKeys.includes(row.original.id) ? 'is-selected' : undefined
-          }
-          empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />}
-          summary={
+          summary={() => (
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
               <Typography.Text strong>
                 本页合计 {dataSource.length} 条
@@ -589,8 +545,8 @@ export default function VirtualQueryPage() {
                 已选 {selectedRowKeys.length} 条
               </Typography.Text>
             </div>
-          }
-          footer={<Pagination {...pagination} />}
+          )}
+          pagination={pagination}
         />
       </TableContainer>
     </QueryContainer>

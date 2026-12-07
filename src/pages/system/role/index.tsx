@@ -1,10 +1,8 @@
 import { SafetyCertificateOutlined, TeamOutlined } from '@ant-design/icons'
 import { Card, Col, Empty, Row, Statistic, Tag, Typography } from 'antd'
-import { useTable } from '@tanstack/react-table'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { TableColumnsType } from 'antd'
 import { PageContainer } from '@/components/pageContainer'
 import { TanstackTable } from '@/components/tanstackTable'
-import { appTableFeatures, type AppTableFeatures } from '@/components/tanstackTable/utils'
 
 interface RoleRow {
   id: number
@@ -50,36 +48,34 @@ const roles: RoleRow[] = [
   }
 ]
 
-const columns: Array<ColumnDef<AppTableFeatures, RoleRow>> = [
+const columns: TableColumnsType<RoleRow> = [
   {
-    id: 'name',
-    accessorKey: 'name',
-    header: '角色名称',
-    cell: ({ getValue, row }) => (
+    key: 'name',
+    dataIndex: 'name',
+    title: '角色名称',
+    render: (value: string, record) => (
       <div>
-        <Typography.Text strong>{getValue<string>()}</Typography.Text>
-        {row.original.builtIn ? <Tag className="ml-2">内置</Tag> : null}
+        <Typography.Text strong>{value}</Typography.Text>
+        {record.builtIn ? <Tag className="ml-2">内置</Tag> : null}
       </div>
     )
   },
   {
-    id: 'code',
-    accessorKey: 'code',
-    header: '角色编码',
-    cell: ({ getValue }) => <Typography.Text code>{getValue<string>()}</Typography.Text>
+    key: 'code',
+    dataIndex: 'code',
+    title: '角色编码',
+    render: (value: string) => <Typography.Text code>{value}</Typography.Text>
   },
-  { id: 'members', accessorKey: 'members', header: '成员数' },
+  { key: 'members', dataIndex: 'members', title: '成员数' },
   {
-    id: 'scope',
-    accessorKey: 'scope',
-    header: '数据范围',
-    meta: { responsive: 'md' }
+    key: 'scope',
+    dataIndex: 'scope',
+    title: '数据范围',
+    responsive: ['md']
   }
 ]
 
 export default function RolePage() {
-  const table = useTable({ features: appTableFeatures, columns, data: roles })
-
   return (
     <PageContainer>
       <Card title="角色列表">
@@ -178,11 +174,21 @@ export default function RolePage() {
 
         <div className="h-96 min-h-0">
           <TanstackTable
-            table={table}
+            columns={columns}
+            dataSource={roles}
+            rowKey="id"
             ariaLabel="角色列表"
+            bordered
             className="h-full"
-            minTableWidth={640}
-            empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无角色" />}
+            scroll={{ x: 640 }}
+            locale={{
+              emptyText: (
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description="暂无角色"
+                />
+              )
+            }}
           />
         </div>
       </Card>

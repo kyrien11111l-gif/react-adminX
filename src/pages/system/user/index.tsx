@@ -10,13 +10,11 @@ import {
   Empty,
   Flex,
   Input,
-  Pagination,
   Space,
   Tag,
   Typography
 } from 'antd'
 import type { TableColumnsType } from 'antd'
-import { useTable } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
 import { Permission } from '@/components/permission'
 import { TableToolbar } from '@/components/tableToolbar'
@@ -24,10 +22,6 @@ import { TanstackTable } from '@/components/tanstackTable'
 import type { TableDensity } from '@/components/tableToolbar'
 import { useTableColumns } from '@/hooks'
 import { PageContainer } from '@/components/pageContainer'
-import {
-  appTableFeatures,
-  toTanstackColumnDefs
-} from '@/components/tanstackTable/utils'
 
 interface UserRow {
   id: number
@@ -243,24 +237,12 @@ export default function UserPage() {
   )
   const {
     columnSettings,
-    columnSizing,
     onColumnSizingChange,
     tableColumns,
     tableScrollX,
     onColumnSettingsChange,
     resetColumnSettings
   } = useTableColumns<UserRow>({ columns })
-  const tanstackColumns = useMemo(
-    () => toTanstackColumnDefs(tableColumns),
-    [tableColumns]
-  )
-  const table = useTable({
-    features: appTableFeatures,
-    columns: tanstackColumns,
-    data: pagedUsers,
-    state: { columnSizing },
-    onColumnSizingChange
-  })
   return (
     <PageContainer>
       <Card >
@@ -314,23 +296,32 @@ export default function UserPage() {
             className="h-[360px] min-h-0"
           >
             <TanstackTable
-              table={table}
+              columns={tableColumns}
+              dataSource={pagedUsers}
+              rowKey="id"
               ariaLabel="用户明细"
+              bordered
               className="h-full"
-              density={density}
-              minTableWidth={tableScrollX}
-              empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无用户" />}
-              footer={
-                <Pagination
-                  current={currentPage}
-                  pageSize={pageSize}
-                  total={filteredUsers.length}
-                  showSizeChanger={false}
-                  showTotal={(total) => `共 ${total} 条`}
-                  responsive
-                  onChange={setCurrentPage}
-                />
-              }
+              size={density}
+              scroll={{ x: tableScrollX }}
+              onColumnSizingChange={onColumnSizingChange}
+              locale={{
+                emptyText: (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description="暂无用户"
+                  />
+                )
+              }}
+              pagination={{
+                current: currentPage,
+                pageSize,
+                total: filteredUsers.length,
+                showSizeChanger: false,
+                showTotal: (total) => `共 ${total} 条`,
+                responsive: true,
+                onChange: setCurrentPage
+              }}
             />
           </section>
         ))}

@@ -3,14 +3,10 @@ import {
   App as AntApp,
   Button,
   Card,
-  Checkbox,
   Empty,
-  Pagination,
   Tag,
   Typography
 } from 'antd'
-import { useTable } from '@tanstack/react-table'
-import type { ColumnDef } from '@tanstack/react-table'
 import { memo, useCallback, useMemo, useState, type Key } from 'react'
 import { queryVirtualData } from '@/api'
 import { EllipsisParagraph } from '@/components/ellipsisParagraph'
@@ -19,7 +15,7 @@ import { QueryForm } from '@/components/queryForm'
 import type { QueryFormField } from '@/components/queryForm'
 import { TableContainer } from '@/components/tableContainer'
 import { TanstackTable } from '@/components/tanstackTable'
-import { TableHeaderSearch } from '@/components/tanstackTable/headerSearch'
+import type { TanstackTableColumns } from '@/components/tanstackTable'
 import { TableToolbar } from '@/components/tableToolbar'
 import { useTablePagination, useTableQuery, useTableSettings } from '@/hooks'
 import type {
@@ -30,9 +26,6 @@ import type {
   VirtualQueryHeaderFilterKey,
   VirtualQueryRow
 } from '@/pages/system/virtualQuery/data'
-import {
-  appTableFeatures
-} from '@/components/tanstackTable/utils'
 
 interface QueryValues {
   keyword?: string
@@ -189,204 +182,143 @@ function TanstackPage() {
     },
     [lastValues, pageSize, resetPagination, runQuery]
   )
-  const columns = useMemo<Array<ColumnDef<typeof appTableFeatures, VirtualQueryRow>>>(
+  const columns = useMemo<TanstackTableColumns<VirtualQueryRow>>(
     () => [
       {
-        id: 'sequence',
-        accessorFn: (row) => row.sequence,
-        header: ({ column }) => (
-          <Button
-            type="text"
-            size="small"
-            className="tanstack-table-sort"
-            aria-label="排序序号"
-            onClick={column.getToggleSortingHandler()}
-          >
-            序号{column.getIsSorted() === 'asc' ? ' ↑' : column.getIsSorted() === 'desc' ? ' ↓' : ''}
-          </Button>
-        ),
-        enableSorting: true,
-        size: 88,
-        meta: { align: 'center', fixed: 'left', label: '序号' }
+        key: 'sequence',
+        dataIndex: 'sequence',
+        title: '序号',
+        width: 88,
+        align: 'center',
+        fixed: 'left',
+        sorter: (a, b) => a.sequence - b.sequence
       },
       {
-        id: 'orderNo',
-        accessorFn: (row) => row.orderNo,
-        header: () => (
-          <span className="tanstack-table-heading">
-            查询单号
-            <TableHeaderSearch
-              title="查询单号"
-              search={{ value: lastValues.orderNo, onChange: (value) => handleHeaderSearch('orderNo', value) }}
-              loading={loading}
-            />
-          </span>
-        ),
-        size: 190,
-        meta: { fixed: 'left', label: '查询单号' }
-      },
-      {
-        id: 'title',
-        accessorFn: (row) => row.title,
-        header: () => (
-          <span className="tanstack-table-heading">
-            业务标题
-            <TableHeaderSearch
-              title="业务标题"
-              search={{ value: lastValues.title, onChange: (value) => handleHeaderSearch('title', value) }}
-              loading={loading}
-            />
-          </span>
-        ),
-        size: 280,
-        meta: { align: 'center', label: '业务标题' },
-        cell: ({ getValue }) => <EllipsisParagraph tooltip={getValue<string>()}>{getValue<string>()}</EllipsisParagraph>
-      },
-      {
-        id: 'category',
-        accessorFn: (row) => row.category,
-        header: '业务类型',
-        size: 120,
-        meta: { align: 'center', label: '业务类型' },
-        cell: ({ getValue }) => {
-          const value = getValue<QueryCategory>()
-          return categoryLabels[value]
+        key: 'orderNo',
+        dataIndex: 'orderNo',
+        title: '查询单号',
+        width: 190,
+        fixed: 'left',
+        search: {
+          value: lastValues.orderNo,
+          onChange: (value) => handleHeaderSearch('orderNo', value)
         }
       },
       {
-        id: 'applicant',
-        accessorFn: (row) => row.applicant,
-        header: () => (
-          <span className="tanstack-table-heading">
-            申请人
-            <TableHeaderSearch
-              title="申请人"
-              search={{ value: lastValues.applicant, onChange: (value) => handleHeaderSearch('applicant', value) }}
-              loading={loading}
-            />
-          </span>
-        ),
-        size: 120,
-        meta: { align: 'center', label: '申请人' }
+        key: 'title',
+        dataIndex: 'title',
+        title: '业务标题',
+        width: 280,
+        align: 'center',
+        search: {
+          value: lastValues.title,
+          onChange: (value) => handleHeaderSearch('title', value)
+        },
+        render: (value: string) => (
+          <EllipsisParagraph tooltip={value}>{value}</EllipsisParagraph>
+        )
       },
       {
-        id: 'department',
-        accessorFn: (row) => row.department,
-        header: () => (
-          <span className="tanstack-table-heading">
-            申请部门
-            <TableHeaderSearch
-              title="申请部门"
-              search={{ value: lastValues.department, onChange: (value) => handleHeaderSearch('department', value) }}
-              loading={loading}
-            />
-          </span>
-        ),
-        size: 140,
-        meta: { align: 'center', label: '申请部门' }
+        key: 'category',
+        dataIndex: 'category',
+        title: '业务类型',
+        width: 120,
+        align: 'center',
+        render: (value: QueryCategory) => categoryLabels[value]
       },
       {
-        id: 'priority',
-        accessorFn: (row) => row.priority,
-        header: '优先级',
-        size: 100,
-        meta: { align: 'center', label: '优先级' },
-        cell: ({ getValue }) => {
-          const value = getValue<QueryPriority>()
-          return <Tag color={priorityColors[value]}>{priorityLabels[value]}</Tag>
+        key: 'applicant',
+        dataIndex: 'applicant',
+        title: '申请人',
+        width: 120,
+        align: 'center',
+        search: {
+          value: lastValues.applicant,
+          onChange: (value) => handleHeaderSearch('applicant', value)
         }
       },
       {
-        id: 'status',
-        accessorFn: (row) => row.status,
-        header: '处理状态',
-        size: 120,
-        meta: { align: 'center', label: '处理状态' },
-        cell: ({ getValue }) => {
-          const value = getValue<QueryStatus>()
-          return <Tag color={statusColors[value]}>{statusLabels[value]}</Tag>
+        key: 'department',
+        dataIndex: 'department',
+        title: '申请部门',
+        width: 140,
+        align: 'center',
+        search: {
+          value: lastValues.department,
+          onChange: (value) => handleHeaderSearch('department', value)
         }
       },
       {
-        id: 'description',
-        accessorFn: (row) => row.description,
-        header: () => (
-          <span className="tanstack-table-heading">
-            请求描述
-            <TableHeaderSearch
-              title="请求描述"
-              search={{ value: lastValues.description, onChange: (value) => handleHeaderSearch('description', value) }}
-              loading={loading}
-            />
-          </span>
-        ),
-        size: 320,
-        meta: { align: 'center', label: '请求描述' },
-        cell: ({ getValue }) => <EllipsisParagraph tooltip={getValue<string>()}>{getValue<string>()}</EllipsisParagraph>
+        key: 'priority',
+        dataIndex: 'priority',
+        title: '优先级',
+        width: 100,
+        align: 'center',
+        render: (value: QueryPriority) => (
+          <Tag color={priorityColors[value]}>{priorityLabels[value]}</Tag>
+        )
       },
       {
-        id: 'updatedAt',
-        accessorFn: (row) => row.updatedAt,
-        header: ({ column }) => (
-          <Button
-            type="text"
-            size="small"
-            className="tanstack-table-sort"
-            aria-label="排序更新时间"
-            onClick={column.getToggleSortingHandler()}
-          >
-            更新时间{column.getIsSorted() === 'asc' ? ' ↑' : column.getIsSorted() === 'desc' ? ' ↓' : ''}
-          </Button>
-        ),
-        enableSorting: true,
-        size: 180,
-        meta: { align: 'center', label: '更新时间' }
+        key: 'status',
+        dataIndex: 'status',
+        title: '处理状态',
+        width: 120,
+        align: 'center',
+        render: (value: QueryStatus) => (
+          <Tag color={statusColors[value]}>{statusLabels[value]}</Tag>
+        )
       },
       {
-        id: 'actions',
-        accessorFn: () => undefined,
-        header: '操作',
-        size: 90,
-        meta: { align: 'center', fixed: 'right', label: '操作' },
-        cell: ({ row }) => (
+        key: 'description',
+        dataIndex: 'description',
+        title: '请求描述',
+        width: 320,
+        align: 'center',
+        search: {
+          value: lastValues.description,
+          onChange: (value) => handleHeaderSearch('description', value)
+        },
+        render: (value: string) => (
+          <EllipsisParagraph tooltip={value}>{value}</EllipsisParagraph>
+        )
+      },
+      {
+        key: 'updatedAt',
+        dataIndex: 'updatedAt',
+        title: '更新时间',
+        width: 180,
+        align: 'center',
+        sorter: (a, b) => a.updatedAt.localeCompare(b.updatedAt)
+      },
+      {
+        key: 'actions',
+        title: '操作',
+        width: 90,
+        align: 'center',
+        fixed: 'right',
+        render: (_value, record) => (
           <Button
             type="link"
             size="small"
-            onClick={() => void message.info(`虚拟数据第 ${row.original.sequence} 条：${row.original.orderNo}`)}
+            onClick={() =>
+              void message.info(
+                `虚拟数据第 ${record.sequence} 条：${record.orderNo}`
+              )
+            }
           >
             查看
           </Button>
         )
       }
     ],
-    [handleHeaderSearch, lastValues, loading, message]
+    [handleHeaderSearch, lastValues, message]
   )
-  const table = useTable({ features: appTableFeatures, columns, data: dataSource })
-  const pageKeys: Key[] = dataSource.map((row) => row.id)
-  const selectedOnPage = pageKeys.filter((key) => selectedRowKeys.includes(key))
-  const allSelected = pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
   const statusCounts = useMemo(() => ({
     pending: dataSource.filter((row) => row.status === 'pending').length,
     processing: dataSource.filter((row) => row.status === 'processing').length,
     completed: dataSource.filter((row) => row.status === 'completed').length,
     failed: dataSource.filter((row) => row.status === 'failed').length
   }), [dataSource])
-
-  function updatePageSelection(checked: boolean) {
-    setSelectedRowKeys((currentKeys) =>
-      checked
-        ? [...currentKeys, ...pageKeys.filter((key) => !currentKeys.includes(key))]
-        : currentKeys.filter((key) => !pageKeys.includes(key))
-    )
-  }
-
-  function updateRowSelection(key: Key, checked: boolean) {
-    setSelectedRowKeys((currentKeys) =>
-      checked
-        ? currentKeys.includes(key) ? currentKeys : [...currentKeys, key]
-        : currentKeys.filter((currentKey) => currentKey !== key)
-    )
-  }
 
   function handleExport() {
     const lines = [
@@ -435,44 +367,49 @@ function TanstackPage() {
         }
       >
         <TanstackTable
-          table={table}
+          columns={columns}
+          dataSource={dataSource}
+          rowKey="id"
           ariaLabel="TanStack 数据列表"
-          density={tableSettings.density}
+          bordered
+          size={tableSettings.density}
           loading={loading}
-          selection={{
-            width: 48,
-            header: (
-              <Checkbox
-                aria-label="选择当前页全部行"
-                checked={allSelected}
-                indeterminate={selectedOnPage.length > 0 && !allSelected}
-                disabled={!pageKeys.length}
-                onChange={(event) => updatePageSelection(event.target.checked)}
-              />
-            ),
-            renderCell: (row) => (
-              <Checkbox
-                aria-label={`选择第 ${row.index + 1} 行`}
-                checked={selectedRowKeys.includes(row.original.id)}
-                onChange={(event) => updateRowSelection(row.original.id, event.target.checked)}
+          rowSelection={{
+            selectedRowKeys,
+            columnWidth: 48,
+            onChange: (keys) => setSelectedRowKeys(keys)
+          }}
+          locale={{
+            emptyText: (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="暂无数据"
               />
             )
           }}
-          rowClassName={(row) =>
-            selectedRowKeys.includes(row.original.id) ? 'is-selected' : undefined
-          }
-          empty={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />}
-          summary={
+          summary={(currentData) => (
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-              <Typography.Text strong>本页合计 {dataSource.length} 条</Typography.Text>
-              <Typography.Text type="secondary">待处理 {statusCounts.pending} 条</Typography.Text>
-              <Typography.Text type="secondary">处理中 {statusCounts.processing} 条</Typography.Text>
-              <Typography.Text type="secondary">已完成 {statusCounts.completed} 条</Typography.Text>
-              <Typography.Text type="secondary">处理失败 {statusCounts.failed} 条</Typography.Text>
-              <Typography.Text type="secondary">已选 {selectedRowKeys.length} 条</Typography.Text>
+              <Typography.Text strong>
+                本页合计 {currentData.length} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                待处理 {statusCounts.pending} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                处理中 {statusCounts.processing} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                已完成 {statusCounts.completed} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                处理失败 {statusCounts.failed} 条
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                已选 {selectedRowKeys.length} 条
+              </Typography.Text>
             </div>
-          }
-          footer={<Pagination {...pagination} />}
+          )}
+          pagination={pagination}
         />
       </TableContainer>
     </QueryContainer>

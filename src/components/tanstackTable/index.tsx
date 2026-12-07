@@ -1,397 +1,850 @@
-import { Empty, Spin } from 'antd'
-import type { Row as TableRow, RowData } from '@tanstack/react-table'
+import { Spin } from 'antd'
+import { useTable } from '@tanstack/react-table'
+import type {
+  ColumnFiltersState,
+  ColumnSizingState,
+  ExpandedState,
+  Row as TableRow,
+  SortingState,
+  Updater
+} from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
-import type { ForwardedRef, ReactElement, RefAttributes } from 'react'
-import SimpleBar from 'simplebar-react'
-import { TableColumnResizeHandle } from '@/components/tanstackTable/columnResizeHandle'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, Key, Ref } from 'react'
+import { TableHeaderFilter } from '@/components/tanstackTable/headerFilter'
+import {
+  DEFAULT_EXPAND_WIDTH,
+  DEFAULT_PAGE_SIZE,
+  DEFAULT_SELECTION_WIDTH,
+  applyColumnDefaults,
+  buildFilters,
+  buildSorter,
+  getExpandedKeys,
+  getExpandedState,
+  resolveSemanticValue,
+  resolveTableRowKey
+} from '@/components/tanstackTable/helpers'
+import type {
+  SemanticClassNames,
+  SemanticStyles,
+  TableAction
+} from '@/components/tanstackTable/helpers'
+import { SelectionHeader } from '@/components/tanstackTable/selection'
+import { TableBody } from '@/components/tanstackTable/tableBody'
+import { TableHeader } from '@/components/tanstackTable/tableHeader'
+import { TablePagination } from '@/components/tanstackTable/tablePagination'
+import { TableBodyRow } from '@/components/tanstackTable/tableRow'
 import type {
   TanstackTableProps,
   TanstackTableRef
 } from '@/components/tanstackTable/type'
+import { useResizeGuide } from '@/components/tanstackTable/useResizeGuide'
+import { useScrollSync } from '@/components/tanstackTable/useScrollSync'
 import {
   appTableFeatures,
+  flattenTableColumns,
+  getColumnSizingFromColumns,
+  getControlledFilters,
+  getSortingFromColumns,
   getTableColumnMeta,
-  getTableColumnStyle
+  hasControlledFilters,
+  hasControlledSorting,
+  toTanstackColumnDefs
 } from '@/components/tanstackTable/utils'
+import type { ColumnFilterRenderContext } from '@/components/tanstackTable/utils'
 import { joinClassNames } from '@/utils/classNames'
 import '@/components/tanstackTable/style.css'
 
-const DEFAULT_SELECTION_WIDTH = 48
-
 export type {
+  TanstackTableColumn,
+  TanstackTableColumns,
   TanstackTableProps,
   TanstackTableRef
 } from '@/components/tanstackTable/type'
 
-function getResponsiveColumnClassName(
-  breakpoint: 'sm' | 'md' | 'lg' | undefined
-) {
-  switch (breakpoint) {
-    case 'sm':
-      return 'hidden sm:table-cell'
-    case 'md':
-      return 'hidden md:table-cell'
-    case 'lg':
-      return 'hidden lg:table-cell'
-    default:
-      return undefined
-  }
-}
-
-function TanstackTableInner<Data extends RowData>(
-  {
-    table,
-    ariaLabel,
-    className,
-    density = 'medium',
-    loading = false,
-    minTableWidth = 0,
-    maxHeight,
-    selection,
-    rowClassName,
-    empty = (
-      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />
-    ),
-    summary,
-    footer,
-    virtualized = false
-  }: TanstackTableProps<typeof appTableFeatures, Data>,
-  ref: ForwardedRef<TanstackTableRef>
-) {
+export function TanstackTable<Data extends object>({
+  ref,
+  columns = [],
+  dataSource = [],
+  rowKey,
+  loading = false,
+  pagination,
+  rowSelection,
+  expandable,
+  size,
+  virtual = false,
+  bordered = false,
+  scroll,
+  showHeader = true,
+  locale,
+  summary,
+  footer,
+  title,
+  rowClassName,
+  onRow,
+  onHeaderRow,
+  onChange,
+  onScroll,
+  showSorterTooltip,
+  tableLayout,
+  column: defaultColumn,
+  className,
+  rootClassName,
+  style,
+  classNames,
+  styles,
+  ariaLabel = '数据表格',
+  onColumnSizingChange
+}: TanstackTableProps<Data> & { ref?: Ref<TanstackTableRef> }) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const headerViewportRef = useRef<HTMLDivElement | null>(null)
   const scrollableNodeRef = useRef<HTMLDivElement | null>(null)
+  const { gridRef, resizeGuideRef, resizingColumnId, startResize } =
+    useResizeGuide()
+  const density =
+    size === 'small' ? 'small' : size === 'large' ? 'large' : 'medium'
+  const loadingProps =
+    typeof loading === 'object' && loading !== null
+      ? { spinning: true, ...loading }
+      : { spinning: loading }
+  const isLoading = loadingProps.spinning !== false
+
+  const resolvedColumns = useMemo(
+    () => (defaultColumn ? applyColumnDefaults(columns, defaultColumn) : columns),
+    [columns, defaultColumn]
+  )
+  const tablePropsSnapshot = {
+    columns: resolvedColumns,
+    dataSource,
+    rowKey,
+    loading,
+    pagination,
+    rowSelection,
+    expandable,
+    size,
+    virtual,
+    scroll,
+    showHeader,
+    locale,
+    rowClassName,
+    onRow,
+    onHeaderRow,
+    onChange,
+    onScroll,
+    showSorterTooltip,
+    tableLayout,
+    column: defaultColumn,
+    className,
+    rootClassName,
+    style,
+    ariaLabel
+  }
+  const semanticClassNames = resolveSemanticValue(
+    classNames as unknown as
+      | SemanticClassNames
+      | ((info: { props: unknown }) => SemanticClassNames)
+      | undefined,
+    tablePropsSnapshot
+  )
+  const semanticStyles = resolveSemanticValue(
+    styles as unknown as
+      | SemanticStyles
+      | ((info: { props: unknown }) => SemanticStyles)
+      | undefined,
+    tablePropsSnapshot
+  )
+
+  const controlledSorting = useMemo(
+    () => getSortingFromColumns(resolvedColumns),
+    [resolvedColumns]
+  )
+  const isSortingControlled = useMemo(
+    () => hasControlledSorting(resolvedColumns),
+    [resolvedColumns]
+  )
+  const [internalSorting, setInternalSorting] =
+    useState<SortingState>(controlledSorting)
+  const sorting = isSortingControlled ? controlledSorting : internalSorting
+
+  const controlledFilters = useMemo(
+    () => getControlledFilters(resolvedColumns) as ColumnFiltersState,
+    [resolvedColumns]
+  )
+  const isFiltersControlled = useMemo(
+    () => hasControlledFilters(resolvedColumns),
+    [resolvedColumns]
+  )
+  const [internalFilters, setInternalFilters] =
+    useState<ColumnFiltersState>(controlledFilters)
+  const columnFilters = isFiltersControlled
+    ? controlledFilters
+    : internalFilters
+
+  const propColumnSizing = useMemo(
+    () => getColumnSizingFromColumns(resolvedColumns),
+    [resolvedColumns]
+  )
+  const [columnSizing, setColumnSizing] =
+    useState<ColumnSizingState>(propColumnSizing)
+
+  useEffect(() => {
+    setColumnSizing(propColumnSizing)
+  }, [propColumnSizing])
+
+  const controlledExpanded = useMemo(
+    () => getExpandedState(expandable?.expandedRowKeys),
+    [expandable?.expandedRowKeys]
+  )
+  const isExpandedControlled = expandable?.expandedRowKeys !== undefined
+  const [internalExpanded, setInternalExpanded] = useState<ExpandedState>(() => {
+    if (expandable?.defaultExpandAllRows) return true
+    if (expandable?.defaultExpandedRowKeys) {
+      return getExpandedState(expandable.defaultExpandedRowKeys)
+    }
+
+    return {}
+  })
+  const expanded = isExpandedControlled ? controlledExpanded : internalExpanded
+
+  const [internalSelectedRowKeys, setInternalSelectedRowKeys] = useState<Key[]>(
+    rowSelection?.defaultSelectedRowKeys ?? []
+  )
+  const currentSelectedRowKeys =
+    rowSelection?.selectedRowKeys ?? internalSelectedRowKeys
+  const selectedKeySet = useMemo(
+    () => new Set(currentSelectedRowKeys.map(String)),
+    [currentSelectedRowKeys]
+  )
+
+  const [internalPage, setInternalPage] = useState(1)
+  const [internalPageSize, setInternalPageSize] = useState(DEFAULT_PAGE_SIZE)
+
+  function resolveRowKey(record: Data, index: number): Key {
+    return resolveTableRowKey(record, index, rowKey)
+  }
+
+  function getLeafColumns() {
+    return flattenTableColumns(resolvedColumns)
+  }
+
+  function handleSortingChange(updater: Updater<SortingState>) {
+    const next = typeof updater === 'function' ? updater(sorting) : updater
+
+    if (!isSortingControlled) setInternalSorting(next)
+    emitChange('sort', { sorting: next })
+  }
+
+  function handleFiltersChange(updater: Updater<ColumnFiltersState>) {
+    const next =
+      typeof updater === 'function' ? updater(columnFilters) : updater
+
+    if (!isFiltersControlled) setInternalFilters(next)
+    setInternalPage(1)
+    emitChange('filter', {
+      filters: next,
+      pagination: { current: 1, pageSize: paginationPageSize }
+    })
+  }
+
+  function handleColumnSizingChange(updater: Updater<ColumnSizingState>) {
+    setColumnSizing((current) =>
+      typeof updater === 'function' ? updater(current) : updater
+    )
+    onColumnSizingChange?.(updater)
+  }
+
+  function handleExpandedChange(updater: Updater<ExpandedState>) {
+    const next = typeof updater === 'function' ? updater(expanded) : updater
+
+    if (!isExpandedControlled) setInternalExpanded(next)
+    expandable?.onExpandedRowsChange?.(
+      getExpandedKeys(
+        next,
+        dataSource,
+        resolveRowKey,
+        expandable?.childrenColumnName
+      )
+    )
+  }
+
+  const tableColumns = toTanstackColumnDefs(resolvedColumns, {
+    loading: isLoading,
+    sortColumns: sorting.flatMap((sort) => {
+      const column = getLeafColumns().find((item) => item.id === sort.id)
+      return column
+        ? [{ column, order: sort.desc ? 'descend' : 'ascend' } as const]
+        : []
+    }),
+    filters: Object.fromEntries(
+      Object.entries(buildFilters(resolvedColumns, columnFilters)).filter(
+        ([, value]) => value !== null
+      )
+    ) as Record<string, Array<Key | boolean>>,
+    locale,
+    showSorterTooltip,
+    selectedFilters: Object.fromEntries(
+      columnFilters.map((filter) => [
+        filter.id,
+        (filter.value as Array<Key | boolean>) ?? []
+      ])
+    ),
+    renderFilter: ({
+      column,
+      columnId,
+      selectedKeys
+    }: ColumnFilterRenderContext<Data>) => (
+      <TableHeaderFilter
+        column={column}
+        columnId={columnId}
+        selectedKeys={selectedKeys}
+        locale={locale}
+        onConfirm={(nextKeys) => handleFilterConfirm(columnId, nextKeys)}
+        onReset={() => handleFilterConfirm(columnId, [])}
+      />
+    )
+  })
+
+  const table = useTable({
+    features: appTableFeatures,
+    columns: tableColumns,
+    data: dataSource,
+    state: {
+      sorting,
+      columnFilters,
+      columnSizing,
+      expanded
+    },
+    onSortingChange: handleSortingChange,
+    onColumnFiltersChange: handleFiltersChange,
+    onColumnSizingChange: handleColumnSizingChange,
+    onExpandedChange: handleExpandedChange,
+    getRowId: (record, index) => String(resolveRowKey(record, index)),
+    getSubRows: expandable
+      ? (record) => {
+          const childrenName = expandable.childrenColumnName ?? 'children'
+          return (record as Record<PropertyKey, unknown>)[childrenName] as
+            | Data[]
+            | undefined
+        }
+      : undefined,
+    getRowCanExpand: expandable
+      ? (row) =>
+          expandable.rowExpandable
+            ? expandable.rowExpandable(row.original)
+            : expandable.expandedRowRender !== undefined ||
+              row.subRows.length > 0
+      : undefined,
+    enableSortingRemoval: true,
+    paginateExpandedRows: true
+  })
+
   const visibleColumns = table.getAllLeafColumns()
-  const lastLeftFixedColumn = visibleColumns
-    .filter((column) => getTableColumnMeta(column)?.fixed === 'left')
-    .at(-1)
-  const firstRightFixedColumn = visibleColumns.find(
+  const leftFixedColumns = visibleColumns.filter(
+    (column) => getTableColumnMeta(column)?.fixed === 'left'
+  )
+  const rightFixedColumns = visibleColumns.filter(
     (column) => getTableColumnMeta(column)?.fixed === 'right'
   )
-  const rows = table.getRowModel().rows
-  const selectionWidth = selection?.width ?? DEFAULT_SELECTION_WIDTH
+  const leftFixedIndex = new Map(
+    leftFixedColumns.map((column, index) => [column.id, index])
+  )
+  const rightFixedIndex = new Map(
+    rightFixedColumns.map((column, index) => [column.id, index])
+  )
+  const selectionWidth =
+    rowSelection?.columnWidth === undefined
+      ? DEFAULT_SELECTION_WIDTH
+      : typeof rowSelection.columnWidth === 'number'
+        ? rowSelection.columnWidth
+        : DEFAULT_SELECTION_WIDTH
+  const expandWidth =
+    expandable?.columnWidth === undefined
+      ? DEFAULT_EXPAND_WIDTH
+      : typeof expandable.columnWidth === 'number'
+        ? expandable.columnWidth
+        : DEFAULT_EXPAND_WIDTH
+  const hasSelection = Boolean(rowSelection)
+  const hasExpandColumn = Boolean(
+    expandable && expandable.showExpandColumn !== false
+  )
+  const leadingWidth =
+    (hasSelection ? selectionWidth : 0) +
+    (hasExpandColumn ? expandWidth : 0)
+  const leadingColumnCount = (hasSelection ? 1 : 0) + (hasExpandColumn ? 1 : 0)
+  const selectionHasLeftEdge = leftFixedColumns.length === 0 && !hasExpandColumn
+  const expandHasLeftEdge = leftFixedColumns.length === 0 && hasExpandColumn
+
+  const allRows = table.getRowModel().rows
+  const paginationConfig = pagination === false ? undefined : pagination
+  const paginationEnabled = pagination !== false
+  const paginationTotal = paginationConfig?.total ?? allRows.length
+  const paginationPageSize = paginationConfig?.pageSize ?? internalPageSize
+  const maxPage = Math.max(1, Math.ceil(paginationTotal / paginationPageSize))
+  const paginationCurrent = Math.min(
+    paginationConfig?.current ?? internalPage,
+    maxPage
+  )
+  const rows =
+    paginationEnabled && paginationTotal <= allRows.length
+      ? allRows.slice(
+          (paginationCurrent - 1) * paginationPageSize,
+          paginationCurrent * paginationPageSize
+        )
+      : allRows
+  const pageRecords = rows.map((row) => row.original)
+  const hidePagination =
+    !paginationEnabled ||
+    (paginationConfig?.hideOnSinglePage === true &&
+      paginationTotal <= paginationPageSize)
+
+  const computedWidth = visibleColumns.reduce(
+    (width, column) => width + column.getSize(),
+    leadingWidth
+  )
+  const scrollX = scroll?.x
+  const tableMinWidth: CSSProperties['minWidth'] =
+    typeof scrollX === 'number'
+      ? Math.max(computedWidth, scrollX)
+      : typeof scrollX === 'string'
+        ? scrollX
+        : scrollX === true
+          ? 'max-content'
+          : computedWidth
+  const maxHeight = scroll?.y
+  const columnWidthScale =
+    computedWidth > 0 && typeof tableMinWidth === 'number'
+      ? tableMinWidth / computedWidth
+      : 1
+  const resizeObserverDependency =
+    typeof tableMinWidth === 'number' ? tableMinWidth : undefined
+
+  const pageKeys = rows.map((row, index) => resolveRowKey(row.original, index))
+  const selectedOnPage = pageKeys.filter((key) =>
+    selectedKeySet.has(String(key))
+  )
+  const allSelected =
+    pageKeys.length > 0 && selectedOnPage.length === pageKeys.length
+
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual exposes a mutable instance for row measurements and scrolling
   const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
-    count: virtualized ? rows.length : 0,
+    count: virtual ? rows.length : 0,
+    enabled: virtual,
     getScrollElement: () => scrollableNodeRef.current,
-    estimateSize: () =>
-      density === 'small' ? 40 : density === 'large' ? 56 : 48,
+    estimateSize: () => (density === 'small' ? 40 : density === 'large' ? 56 : 48),
     getItemKey: (index) => rows[index]?.id ?? index,
     overscan: 8,
     useFlushSync: false
   })
-  const virtualRows = virtualized ? rowVirtualizer.getVirtualItems() : []
+  const virtualRows = virtual ? rowVirtualizer.getVirtualItems() : []
   const paddingTop = virtualRows[0]?.start ?? 0
   const paddingBottom = virtualRows.length
     ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end
     : 0
-  const tableMinWidth = Math.max(
-    minTableWidth,
-    visibleColumns.reduce(
-      (width, column) => width + column.getSize(),
-      selection ? selectionWidth : 0
-    )
-  )
+
+  useScrollSync({
+    rootRef,
+    headerViewportRef,
+    scrollableNodeRef,
+    dependency: resizeObserverDependency
+  })
 
   useEffect(() => {
-    const root = rootRef.current
-    const headerViewport = headerViewportRef.current
-    const scrollableNode = scrollableNodeRef.current
-    if (!root || !headerViewport || !scrollableNode) return
+    if (scroll?.scrollToFirstRowOnChange) {
+      scrollableNodeRef.current?.scrollTo({ top: 0 })
+    }
+  }, [
+    columnFilters,
+    paginationCurrent,
+    scroll?.scrollToFirstRowOnChange,
+    sorting
+  ])
 
-    const syncScrollEdges = () => {
-      headerViewport.scrollLeft = scrollableNode.scrollLeft
-      const maxScrollLeft = Math.max(
-        0,
-        scrollableNode.scrollWidth - scrollableNode.clientWidth
-      )
-      root.dataset.scrollLeft = String(
-        maxScrollLeft > 1 && scrollableNode.scrollLeft > 1
-      )
-      root.dataset.scrollRight = String(
-        maxScrollLeft > 1 && scrollableNode.scrollLeft < maxScrollLeft - 1
-      )
+  function emitChange(
+    action: TableAction,
+    overrides: {
+      sorting?: SortingState
+      filters?: ColumnFiltersState
+      pagination?: { current: number; pageSize: number }
+      data?: Data[]
+    } = {}
+  ) {
+    if (!onChange) return
+
+    const nextPagination = overrides.pagination ?? {
+      current: paginationCurrent,
+      pageSize: paginationPageSize
     }
 
-    const observer = new ResizeObserver(syncScrollEdges)
-    observer.observe(scrollableNode)
-    const tableElement = scrollableNode.querySelector('table')
-    if (tableElement) observer.observe(tableElement)
-    const syncBodyScroll = () => {
-      if (scrollableNode.scrollLeft !== headerViewport.scrollLeft) {
-        scrollableNode.scrollLeft = headerViewport.scrollLeft
+    onChange(
+      {
+        ...paginationConfig,
+        current: nextPagination.current,
+        pageSize: nextPagination.pageSize,
+        total: paginationTotal
+      },
+      buildFilters(resolvedColumns, overrides.filters ?? columnFilters),
+      buildSorter(overrides.sorting ?? sorting, resolvedColumns),
+      {
+        action,
+        currentDataSource: overrides.data ?? pageRecords
       }
-    }
-    scrollableNode.addEventListener('scroll', syncScrollEdges, {
-      passive: true
-    })
-    headerViewport.addEventListener('scroll', syncBodyScroll, { passive: true })
-    syncScrollEdges()
+    )
+  }
 
-    return () => {
-      observer.disconnect()
-      scrollableNode.removeEventListener('scroll', syncScrollEdges)
-      headerViewport.removeEventListener('scroll', syncBodyScroll)
+  function handleFilterConfirm(columnId: string, keys: Array<Key | boolean>) {
+    const nextFilters = columnFilters.filter(
+      (filter) => filter.id !== columnId
+    )
+
+    if (keys.length) {
+      nextFilters.push({ id: columnId, value: keys })
     }
-  }, [tableMinWidth])
+
+    handleFiltersChange(nextFilters)
+  }
+
+  function handlePaginationChange(nextCurrent: number, nextPageSize: number) {
+    setInternalPage(nextCurrent)
+    setInternalPageSize(nextPageSize)
+    paginationConfig?.onChange?.(nextCurrent, nextPageSize)
+
+    const nextRows =
+      paginationEnabled && paginationTotal <= allRows.length
+        ? allRows.slice(
+            (nextCurrent - 1) * nextPageSize,
+            nextCurrent * nextPageSize
+          )
+        : allRows
+
+    emitChange('paginate', {
+      pagination: { current: nextCurrent, pageSize: nextPageSize },
+      data: nextRows.map((row) => row.original)
+    })
+  }
+
+  function getSelectedRows(keys: Key[]) {
+    const keySet = new Set(keys.map(String))
+
+    return dataSource.filter((record, index) =>
+      keySet.has(String(resolveRowKey(record, index)))
+    )
+  }
+
+  function setSelectedKeys(nextKeys: Key[]) {
+    if (rowSelection?.selectedRowKeys === undefined) {
+      setInternalSelectedRowKeys(nextKeys)
+    }
+  }
+
+  function emitSelectionChange(
+    nextKeys: Key[],
+    type: 'all' | 'none' | 'invert' | 'single' | 'multiple'
+  ) {
+    setSelectedKeys(nextKeys)
+    rowSelection?.onChange?.(nextKeys, getSelectedRows(nextKeys), { type })
+  }
+
+  function handleSelectRow(
+    record: Data,
+    checked: boolean,
+    event: { nativeEvent: Event },
+    rowIndex: number
+  ) {
+    const key = resolveRowKey(record, rowIndex)
+    const isRadio = rowSelection?.type === 'radio'
+    const nextKeys = isRadio
+      ? checked
+        ? [key]
+        : []
+      : checked
+        ? currentSelectedRowKeys.some(
+            (currentKey) => String(currentKey) === String(key)
+          )
+          ? currentSelectedRowKeys
+          : [...currentSelectedRowKeys, key]
+        : currentSelectedRowKeys.filter(
+            (currentKey) => String(currentKey) !== String(key)
+          )
+
+    emitSelectionChange(nextKeys, 'single')
+    rowSelection?.onSelect?.(
+      record,
+      checked,
+      getSelectedRows(nextKeys),
+      event.nativeEvent
+    )
+  }
+
+  function handleSelectAll(checked: boolean) {
+    const pageKeySet = new Set(pageKeys.map(String))
+    const nextKeys = checked
+      ? [
+          ...currentSelectedRowKeys,
+          ...pageKeys.filter((key) => !selectedKeySet.has(String(key)))
+        ]
+      : currentSelectedRowKeys.filter((key) => !pageKeySet.has(String(key)))
+
+    emitSelectionChange(nextKeys, checked ? 'all' : 'none')
+  }
+
+  function handleSelectInvert() {
+    const pageKeySet = new Set(pageKeys.map(String))
+    const nextKeys = [
+      ...currentSelectedRowKeys.filter((key) => !pageKeySet.has(String(key))),
+      ...pageKeys.filter((key) => !selectedKeySet.has(String(key)))
+    ]
+
+    emitSelectionChange(nextKeys, 'invert')
+  }
+
+  function handleSelectNone() {
+    emitSelectionChange([], 'none')
+  }
+
+  function handleToggleRow(row: TableRow<typeof appTableFeatures, Data>) {
+    const nextExpanded = !row.getIsExpanded()
+    row.toggleExpanded()
+    expandable?.onExpand?.(nextExpanded, row.original)
+  }
 
   useImperativeHandle(
     ref,
     () => ({
-      scrollToRow(index) {
-        if (index < 0 || index >= rows.length) return
+      nativeElement: rootRef.current as HTMLDivElement,
+      scrollTo({ index, key, top, offset = 0, align = 'nearest' }) {
+        const scrollableNode = scrollableNodeRef.current
+        if (!scrollableNode) return
 
-        if (virtualized) {
-          rowVirtualizer.scrollToIndex(index, { align: 'start' })
+        if (top !== undefined) {
+          scrollableNode.scrollTo({ top })
           return
         }
 
-        scrollableNodeRef.current
-          ?.querySelector<HTMLElement>(`[data-table-row-index="${index}"]`)
-          ?.scrollIntoView({ block: 'start' })
+        let targetIndex = index
+        if (key !== undefined) {
+          targetIndex = rows.findIndex(
+            (row) => String(row.id) === String(key)
+          )
+        }
+
+        if (targetIndex === undefined || targetIndex < 0) return
+
+        if (virtual) {
+          rowVirtualizer.scrollToIndex(targetIndex, {
+            align: align === 'end' ? 'end' : 'start'
+          })
+          return
+        }
+
+        const target = scrollableNode.querySelector<HTMLElement>(
+          `[data-table-row-index="${targetIndex}"]`
+        )
+        if (!target) return
+
+        target.scrollIntoView({
+          block:
+            align === 'center'
+              ? 'center'
+              : align === 'end'
+                ? 'end'
+                : 'start'
+        })
+        if (offset) scrollableNode.scrollTop += offset
       }
     }),
-    [rowVirtualizer, rows.length, virtualized]
+    [rowVirtualizer, rows, virtual]
   )
 
-  function renderRow(
-    row: TableRow<typeof appTableFeatures, Data>,
-    rowIndex: number,
-    virtualRow?: (typeof virtualRows)[number]
-  ) {
-    return (
-      <tr
-        key={virtualRow?.key ?? row.id}
-        ref={virtualized ? rowVirtualizer.measureElement : undefined}
-        data-index={virtualized ? rowIndex : undefined}
-        data-table-row-index={rowIndex}
-        className={rowClassName?.(row)}
-      >
-        {selection ? (
-          <td
-            className={joinClassNames(
-              'tanstack-table-selection',
-              !lastLeftFixedColumn && 'tanstack-table-fixed-left-edge'
-            )}
-          >
-            {selection.renderCell(row)}
-          </td>
-        ) : null}
-        {row.getAllCells().map((cell, index) => (
-          <td
-            key={cell.id}
-            className={joinClassNames(
-              getResponsiveColumnClassName(
-                getTableColumnMeta(cell.column)?.responsive
-              ),
-              getTableColumnMeta(cell.column)?.fixed && 'tanstack-table-fixed',
-              cell.column.id === lastLeftFixedColumn?.id &&
-                'tanstack-table-fixed-left-edge',
-              cell.column.id === firstRightFixedColumn?.id &&
-                'tanstack-table-fixed-right-edge'
-            )}
-            style={{
-              textAlign: getTableColumnMeta(cell.column)?.align,
-              ...getTableColumnStyle(
-                cell.column,
-                visibleColumns,
-                index,
-                selection ? selectionWidth : 0
-              )
-            }}
-          >
-            <div className="tanstack-table-cell">
-              <table.FlexRender cell={cell} />
-            </div>
-          </td>
-        ))}
-      </tr>
-    )
-  }
+  const emptyContent =
+    locale?.emptyText === undefined
+      ? undefined
+      : typeof locale.emptyText === 'function'
+        ? locale.emptyText()
+        : locale.emptyText
+  const titleContent = title?.(pageRecords)
+  const footerContent = footer?.(pageRecords)
+  const summaryContent = summary?.(pageRecords)
+  const headerGroups = table.getHeaderGroups()
+  const headerRowCount = headerGroups.length
+  const selectionHeaderNode = rowSelection ? (
+    <SelectionHeader<Data>
+      rowSelection={rowSelection}
+      locale={locale}
+      allSelected={allSelected}
+      selectedOnPageCount={selectedOnPage.length}
+      pageKeys={pageKeys}
+      onSelectAll={handleSelectAll}
+      onSelectInvert={handleSelectInvert}
+      onSelectNone={handleSelectNone}
+    />
+  ) : null
+  const expandHeaderNode = hasExpandColumn
+    ? typeof expandable?.columnTitle === 'function'
+      ? expandable.columnTitle({ expandIcon: null })
+      : expandable?.columnTitle
+    : undefined
 
   return (
     <div
       ref={rootRef}
-      className={joinClassNames('tanstack-table', className)}
+      className={joinClassNames(
+        'tanstack-table',
+        className,
+        rootClassName,
+        semanticClassNames?.root
+      )}
       data-density={density}
-      style={{ height: '100%' }}
+      data-bordered={bordered ? 'true' : 'false'}
+      data-resizing={resizingColumnId ? 'true' : 'false'}
+      style={{ height: '100%', ...semanticStyles?.root, ...style }}
     >
-      <Spin spinning={loading} className="tanstack-table-spin">
-        <div className="tanstack-table-grid">
+      <Spin {...loadingProps} className="tanstack-table-spin">
+        {titleContent !== undefined && titleContent !== null ? (
           <div
-            ref={headerViewportRef}
-            className="tanstack-table-header-viewport"
+            className={joinClassNames(
+              'tanstack-table-title',
+              semanticClassNames?.title
+            )}
+            style={semanticStyles?.title}
           >
-            <table
-              role="presentation"
-              aria-busy={loading}
-              style={{ minWidth: tableMinWidth }}
-            >
-              <colgroup>
-                {selection ? <col style={{ width: selectionWidth }} /> : null}
-                {visibleColumns.map((column) => (
-                  <col key={column.id} style={{ width: column.getSize() }} />
-                ))}
-              </colgroup>
-              <thead>
-                {table.getHeaderGroups().map((group, groupIndex) => (
-                  <tr key={group.id}>
-                    {selection && groupIndex === 0 ? (
-                      <th
-                        scope="col"
-                        rowSpan={table.getHeaderGroups().length}
-                        className={joinClassNames(
-                          'tanstack-table-selection',
-                          !lastLeftFixedColumn &&
-                            'tanstack-table-fixed-left-edge'
-                        )}
-                      >
-                        {selection.header}
-                      </th>
-                    ) : null}
-                    {group.headers.map((header, index) => (
-                      <th
-                        key={header.id}
-                        scope="col"
-                        className={joinClassNames(
-                          getResponsiveColumnClassName(
-                            getTableColumnMeta(header.column)?.responsive
-                          ),
-                          getTableColumnMeta(header.column)?.fixed &&
-                            'tanstack-table-fixed',
-                          header.column.id === lastLeftFixedColumn?.id &&
-                            'tanstack-table-fixed-left-edge',
-                          header.column.id === firstRightFixedColumn?.id &&
-                            'tanstack-table-fixed-right-edge'
-                        )}
-                        aria-sort={
-                          header.column.getCanSort()
-                            ? header.column.getIsSorted() === 'asc'
-                              ? 'ascending'
-                              : header.column.getIsSorted() === 'desc'
-                                ? 'descending'
-                                : 'none'
-                            : undefined
-                        }
-                        style={{
-                          textAlign: getTableColumnMeta(header.column)?.align,
-                          ...getTableColumnStyle(
-                            header.column,
-                            visibleColumns,
-                            index,
-                            selection ? selectionWidth : 0
-                          )
-                        }}
-                      >
-                        {header.isPlaceholder ? null : (
-                          <table.FlexRender header={header} />
-                        )}
-                        {!header.isPlaceholder ? (
-                          <TableColumnResizeHandle
-                            header={header}
-                            table={table}
-                          />
-                        ) : null}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-            </table>
+            {titleContent}
           </div>
-          <SimpleBar
-            ariaLabel={`${ariaLabel}滚动区域`}
-            className="tanstack-table-scroll"
-            style={maxHeight === undefined ? undefined : { maxHeight }}
-            tabIndex={0}
-            scrollableNodeProps={{ ref: scrollableNodeRef }}
-          >
-            <table
-              aria-label={ariaLabel}
-              aria-busy={loading}
-              style={{ minWidth: tableMinWidth }}
-            >
-              <colgroup>
-                {selection ? <col style={{ width: selectionWidth }} /> : null}
-                {visibleColumns.map((column) => (
-                  <col key={column.id} style={{ width: column.getSize() }} />
-                ))}
-              </colgroup>
-              <thead className="sr-only">
-                <tr>
-                  {selection ? <th scope="col">选择</th> : null}
-                  {visibleColumns.map((column) => (
-                    <th key={column.id} scope="col">
-                      {getTableColumnMeta(column)?.label ??
-                        (typeof column.columnDef.header === 'string'
-                          ? column.columnDef.header
-                          : column.id)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.length ? (
-                  <>
-                    {virtualized && paddingTop > 0 ? (
-                      <tr aria-hidden="true">
-                        <td
-                          colSpan={visibleColumns.length + (selection ? 1 : 0)}
-                          style={{ height: paddingTop, padding: 0, border: 0 }}
-                        />
-                      </tr>
-                    ) : null}
-                    {virtualized
-                      ? virtualRows.map((virtualRow) => {
-                          const row = rows[virtualRow.index]
-                          return row
-                            ? renderRow(row, virtualRow.index, virtualRow)
-                            : null
-                        })
-                      : rows.map((row, index) => renderRow(row, index))}
-                    {virtualized && paddingBottom > 0 ? (
-                      <tr aria-hidden="true">
-                        <td
-                          colSpan={visibleColumns.length + (selection ? 1 : 0)}
-                          style={{
-                            height: paddingBottom,
-                            padding: 0,
-                            border: 0
-                          }}
-                        />
-                      </tr>
-                    ) : null}
-                  </>
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={visibleColumns.length + (selection ? 1 : 0)}
-                      className="tanstack-table-empty"
-                    >
-                      {empty}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </SimpleBar>
+        ) : null}
+        <div
+          ref={gridRef}
+          className={joinClassNames(
+            'tanstack-table-grid',
+            semanticClassNames?.section,
+            semanticClassNames?.content
+          )}
+          style={{
+            ...semanticStyles?.section,
+            ...semanticStyles?.content
+          }}
+        >
+          {showHeader ? (
+            <TableHeader<Data>
+              table={table}
+              headerGroups={headerGroups}
+              headerRowCount={headerRowCount}
+              visibleColumns={visibleColumns}
+              hasSelection={hasSelection}
+              hasExpandColumn={hasExpandColumn}
+              selectionWidth={selectionWidth}
+              expandWidth={expandWidth}
+              selectionHasLeftEdge={selectionHasLeftEdge}
+              expandHasLeftEdge={expandHasLeftEdge}
+              columnWidthScale={columnWidthScale}
+              leadingWidth={leadingWidth}
+              leftFixedIndex={leftFixedIndex}
+              rightFixedIndex={rightFixedIndex}
+              tableMinWidth={tableMinWidth}
+              isLoading={isLoading}
+              headerViewportRef={headerViewportRef}
+              onHeaderRow={onHeaderRow}
+              wrapperClassName={semanticClassNames?.header?.wrapper}
+              wrapperStyle={semanticStyles?.header?.wrapper}
+              rowClassName={semanticClassNames?.header?.row}
+              rowStyle={semanticStyles?.header?.row}
+              cellClassName={semanticClassNames?.header?.cell}
+              cellStyle={semanticStyles?.header?.cell}
+              selectionHeader={selectionHeaderNode}
+              expandHeader={expandHeaderNode}
+              onResizeStart={startResize}
+            />
+          ) : null}
+          <TableBody<Data>
+            ariaLabel={ariaLabel}
+            isLoading={isLoading}
+            tableMinWidth={tableMinWidth}
+            tableLayout={tableLayout}
+            visibleColumns={visibleColumns}
+            hasSelection={hasSelection}
+            hasExpandColumn={hasExpandColumn}
+            selectionWidth={selectionWidth}
+            expandWidth={expandWidth}
+            leadingColumnCount={leadingColumnCount}
+            rows={rows}
+            virtual={virtual}
+            virtualRows={virtualRows}
+            paddingTop={paddingTop}
+            paddingBottom={paddingBottom}
+            emptyContent={emptyContent}
+            maxHeight={maxHeight}
+            scrollableNodeRef={scrollableNodeRef}
+            onScroll={onScroll}
+            wrapperClassName={semanticClassNames?.body?.wrapper}
+            wrapperStyle={semanticStyles?.body?.wrapper}
+            renderRow={(row, rowIndex, virtualRow) => (
+              <TableBodyRow<Data>
+                key={row.id}
+                row={row}
+                rowIndex={rowIndex}
+                virtualRow={virtualRow}
+                virtual={virtual}
+                rowVirtualizer={rowVirtualizer}
+                rowKey={rowKey}
+                rowSelection={rowSelection}
+                locale={locale}
+                hasSelection={hasSelection}
+                selectionWidth={selectionWidth}
+                selectionHasLeftEdge={selectionHasLeftEdge}
+                selectedKeySet={selectedKeySet}
+                onSelectRow={handleSelectRow}
+                hasExpandColumn={hasExpandColumn}
+                expandHasLeftEdge={expandHasLeftEdge}
+                columnWidthScale={columnWidthScale}
+                expandable={expandable}
+                onToggleRow={handleToggleRow}
+                visibleColumns={visibleColumns}
+                leftFixedIndex={leftFixedIndex}
+                rightFixedIndex={rightFixedIndex}
+                leadingWidth={leadingWidth}
+                leadingColumnCount={leadingColumnCount}
+                rowClassName={rowClassName}
+                onRow={onRow}
+                rowSemanticClassName={semanticClassNames?.body?.row}
+                rowSemanticStyle={semanticStyles?.body?.row}
+                cellSemanticClassName={semanticClassNames?.body?.cell}
+                cellSemanticStyle={semanticStyles?.body?.cell}
+              />
+            )}
+          />
+          {resizingColumnId ? (
+            <div
+              ref={resizeGuideRef}
+              className="tanstack-table-resize-guide"
+              aria-hidden="true"
+            />
+          ) : null}
         </div>
-      
-      {summary !== undefined && summary !== null ? (
-        <div className="tanstack-table-summary">{summary}</div>
-      ) : null}
-      {footer !== undefined && footer !== null ? (
-        <div className="tanstack-table-pagination">{footer}</div>
-      ) : null}
+
+        {summaryContent !== undefined && summaryContent !== null ? (
+          <div className="tanstack-table-summary">{summaryContent}</div>
+        ) : null}
+        {footerContent !== undefined && footerContent !== null ? (
+          <div
+            className={joinClassNames(
+              'tanstack-table-footer',
+              semanticClassNames?.footer
+            )}
+            style={semanticStyles?.footer}
+          >
+            {footerContent}
+          </div>
+        ) : null}
+        {hidePagination ? null : (
+          <TablePagination
+            config={paginationConfig}
+            current={paginationCurrent}
+            pageSize={paginationPageSize}
+            total={paginationTotal}
+            onChange={handlePaginationChange}
+            className={semanticClassNames?.pagination?.root}
+            style={semanticStyles?.pagination?.root}
+          />
+        )}
       </Spin>
     </div>
   )
 }
-
-export const TanstackTable = forwardRef(TanstackTableInner) as <
-  Data extends RowData
->(
-  props: TanstackTableProps<typeof appTableFeatures, Data> &
-    RefAttributes<TanstackTableRef>
-) => ReactElement
