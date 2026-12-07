@@ -19,7 +19,7 @@ import {
   useState,
   type Key
 } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import { queryData } from '@/api'
 import { EllipsisParagraph } from '@/components/ellipsisParagraph'
 import { QueryForm } from '@/components/queryForm'

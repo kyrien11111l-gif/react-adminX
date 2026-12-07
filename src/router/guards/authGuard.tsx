@@ -5,7 +5,7 @@ import {
   Navigate,
   useLocation,
   useMatches
-} from 'react-router-dom'
+} from 'react-router'
 import {
   FORBIDDEN_PATH,
   LOGIN_PATH

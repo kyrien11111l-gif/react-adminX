@@ -17,7 +17,7 @@ import {
   Timeline,
   Typography
 } from 'antd'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useUserStore } from '@/stores'
 import { PageContainer } from '@/components/pageContainer'
 

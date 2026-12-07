@@ -13,7 +13,7 @@ import {
 import type { MenuProps } from 'antd'
 import type { TabsProps } from 'antd'
 import { useEffect } from 'react'
-import { useLocation, useMatches, useNavigate } from 'react-router-dom'
+import { useLocation, useMatches, useNavigate } from 'react-router'
 import { FORBIDDEN_PATH } from '@/router/config/constants'
 import { isAppRouteHandle } from '@/router/routeHandle'
 import { useLayoutStore, usePermissionStore, useTabsStore } from '@/stores'

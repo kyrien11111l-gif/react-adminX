@@ -3,7 +3,7 @@ import {
   isRouteErrorResponse,
   useNavigate,
   useRouteError
-} from 'react-router-dom'
+} from 'react-router'
 import { usePermissionStore } from '@/stores'
 
 function getErrorDetails(error: unknown): {

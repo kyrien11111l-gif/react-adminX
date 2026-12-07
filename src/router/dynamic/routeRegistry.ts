@@ -1,4 +1,4 @@
-import type { createBrowserRouter, RouteObject } from 'react-router-dom'
+import type { createBrowserRouter, RouteObject } from 'react-router'
 import { ROOT_ROUTE_ID } from '@/router/config/constants'
 
 type AppRouter = ReturnType<typeof createBrowserRouter>

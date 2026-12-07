@@ -1,7 +1,7 @@
 import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import { Avatar, Button, Dropdown, Typography } from 'antd'
 import type { MenuProps } from 'antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { useUserStore } from '@/stores'
 import { logoutToLogin } from '@/utils/session'
 

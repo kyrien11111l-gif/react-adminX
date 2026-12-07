@@ -1,7 +1,7 @@
 import { Menu as AntMenu } from 'antd'
 import type { MenuProps } from 'antd'
 import { useMemo } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { useLayoutStore, usePermissionStore } from '@/stores'
 import {
   buildMenuItems,

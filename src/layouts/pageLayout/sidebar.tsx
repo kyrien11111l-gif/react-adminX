@@ -3,7 +3,7 @@ import { Button, Menu as AntMenu, Layout, theme } from 'antd'
 import type { MenuProps } from 'antd'
 import SimpleBar from 'simplebar-react'
 import { useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import {
   SIDEBAR_COLLAPSED_WIDTH,
   SIDEBAR_WIDTH

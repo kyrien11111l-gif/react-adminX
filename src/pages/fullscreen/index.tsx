@@ -1,6 +1,6 @@
 import { ArrowLeftOutlined, ExpandOutlined } from '@ant-design/icons'
 import { Button, Result } from 'antd'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { usePermissionStore } from '@/stores'
 
 export default function FullscreenPage() {

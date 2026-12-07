@@ -17,17 +17,17 @@
 
 ## 技术基线
 
-- Node.js 20+
+- Node.js 22.22+
 - pnpm
 - React 19
 - Vite 8
 - TypeScript 6
 - Ant Design 6.6.1 与 @ant-design/icons 6.3.2
-- React Router 7
+- React Router 8
 - Zustand 5
 - Tailwind CSS 4
 
-Ant Design CLI 要求 Node.js 20 或更高版本。依赖的精确安装版本以 pnpm-lock.yaml 为准，声明版本和脚本以 package.json 为准。
+项目依赖 React Router 8，要求 Node.js 22.22.0 或更高版本；Ant Design CLI 要求 Node.js 20 或更高版本。依赖的精确安装版本以 pnpm-lock.yaml 为准，声明版本和脚本以 package.json 为准。
 
 ## 开发前置：Ant Design
 

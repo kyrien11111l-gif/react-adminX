@@ -1,7 +1,7 @@
 import { Layout } from 'antd'
 import SimpleBar from 'simplebar-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useOutlet } from 'react-router-dom'
+import { useLocation, useOutlet } from 'react-router'
 import {
   MIXED_NAVIGATION,
   MOBILE_LAYOUT_MEDIA_QUERY,

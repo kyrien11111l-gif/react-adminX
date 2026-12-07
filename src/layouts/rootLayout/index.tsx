@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router'
 import { RouteReady } from '@/layouts/rootLayout/routeReady'
 import { AuthGuard } from '@/router/guards'
 

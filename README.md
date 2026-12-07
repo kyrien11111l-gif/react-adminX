@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-环境要求：Node.js 20+、pnpm。
+环境要求：Node.js 22.22+、pnpm。
 
 ~~~
 pnpm install
@@ -68,7 +68,7 @@ pnpm lint:antd
 | UI | Ant Design 6.6.1、@ant-design/icons |
 | 前端框架 | React 19、TypeScript 6 |
 | 构建 | Vite 8、Tailwind CSS 4 |
-| 路由 | React Router 7 |
+| 路由 | React Router 8 |
 | 状态 | Zustand 5 |
 | 测试 | Vitest、jsdom |
 | 工具 | ESLint、@ant-design/cli |

@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import type { RouteObject } from 'react-router-dom'
+import type { RouteObject } from 'react-router'
 import { PageLayout } from '@/layouts/pageLayout'
 import { WHITE_LIST_TEST_ROUTE_PATH } from '@/router/config/constants'
 

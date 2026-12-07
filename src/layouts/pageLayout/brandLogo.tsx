@@ -1,5 +1,5 @@
 import { Typography } from 'antd'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import brandLogo from '@/assets/logo.svg'
 import { APP_NAME } from '@/constants'
 import { FORBIDDEN_PATH } from '@/router/config/constants'

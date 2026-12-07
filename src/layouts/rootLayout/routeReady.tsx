@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLayoutEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 import { finishRouteProgress } from '@/router/routeProgress'
 import { hideStartupLoading } from '@/utils/startupLoading'
 

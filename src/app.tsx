@@ -1,7 +1,7 @@
 import { App as AntApp, ConfigProvider, theme, Watermark } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import { useEffect, useMemo } from 'react'
-import { RouterProvider } from 'react-router-dom'
+import { RouterProvider } from 'react-router/dom'
 import { SIDEBAR_COLLAPSED_WIDTH } from '@/constants'
 import { router } from '@/router'
 import { registerUnauthorizedHandler } from '@/services'

@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router'
 import { RootLayout } from '@/layouts/rootLayout'
 import { RouteErrorPage } from '@/pages/error/routeError'
 import { ROOT_ROUTE_ID } from '@/router/config/constants'

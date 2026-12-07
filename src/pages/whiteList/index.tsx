@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { LOGIN_PATH } from '@/router/config/constants'
 
 export default function WhiteListPage() {
