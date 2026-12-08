@@ -3,35 +3,43 @@ import { RootLayout } from '@/layouts/rootLayout'
 import { RouteErrorPage } from '@/pages/error/routeError'
 import { ROOT_ROUTE_ID } from '@/router/config/constants'
 import { startRouteProgress } from '@/router/routeProgress'
-import { bindRouter } from '@/router/dynamic/routeRegistry'
+import {
+  bindRouter,
+  registerRouterFactory
+} from '@/router/dynamic/routeRegistry'
 import { baseRoutes } from '@/router/config/baseRoutes'
 
-export const router = createBrowserRouter([
-  {
-    id: ROOT_ROUTE_ID,
-    path: '/',
-    Component: RootLayout,
-    ErrorBoundary: RouteErrorPage,
-    loader: () => {
-      startRouteProgress()
-      return null
-    },
-    shouldRevalidate: ({ currentUrl, nextUrl }) => {
-      const isSameLocation =
-        currentUrl.pathname === nextUrl.pathname &&
-        currentUrl.search === nextUrl.search &&
-        currentUrl.hash === nextUrl.hash
-
-      if (!isSameLocation) {
+export function createAppRouter() {
+  return createBrowserRouter([
+    {
+      id: ROOT_ROUTE_ID,
+      path: '/',
+      Component: RootLayout,
+      HydrateFallback: () => null,
+      ErrorBoundary: RouteErrorPage,
+      loader: () => {
         startRouteProgress()
-      }
+        return null
+      },
+      shouldRevalidate: ({ currentUrl, nextUrl }) => {
+        const isSameLocation =
+          currentUrl.pathname === nextUrl.pathname &&
+          currentUrl.search === nextUrl.search &&
+          currentUrl.hash === nextUrl.hash
 
-      return false
-    },
-    children: baseRoutes
-  }
-])
+        if (!isSameLocation) {
+          startRouteProgress()
+        }
 
-bindRouter(router)
+        return false
+      },
+      children: baseRoutes
+    }
+  ])
+}
 
+registerRouterFactory(createAppRouter)
+bindRouter(createAppRouter())
+
+export { getRouter, resetRouter } from '@/router/dynamic/routeRegistry'
 export { ROOT_ROUTE_ID } from '@/router/config/constants'

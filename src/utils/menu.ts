@@ -182,6 +182,49 @@ export function findFirstAccessiblePath(
   return undefined
 }
 
+/**
+ * 判断目标地址是否是当前用户可访问的后端菜单页面。
+ * 菜单不存在、外链、无页面组件或缺少声明权限时返回 false。
+ */
+export function isMenuPathAccessible(
+  menus: Menu[],
+  permissions: readonly string[],
+  target: string
+): boolean {
+  const pathname = target.split(/[?#]/, 1)[0]
+
+  if (!pathname?.startsWith('/')) {
+    return false
+  }
+
+  const menu = findMenuByPath(menus, pathname)
+
+  if (
+    !menu ||
+    menu.meta?.link ||
+    menu.children?.length ||
+    (!menu.component && !menu.meta?.iframe)
+  ) {
+    return false
+  }
+
+  const permission = menu.meta?.permission
+
+  return !permission || permissions.includes(permission)
+}
+
+/**
+ * 解析登录回跳地址：目标不在当前用户可访问菜单中时回到 fallback。
+ */
+export function resolveAccessibleMenuTarget(
+  target: string,
+  menus: Menu[],
+  permissions: readonly string[],
+  fallback: string
+): string {
+  return isMenuPathAccessible(menus, permissions, target) ? target : fallback
+}
+
 export function resolveMenuUrl(value?: string): string | undefined {
   if (!value) {
     return undefined

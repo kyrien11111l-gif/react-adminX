@@ -195,7 +195,9 @@ AuthGuard()
   └─ Navigate('/login?redirect=/system/user', { state: { from: '/system/user' } })
 ~~~
 
-原始地址同时放到登录 URL 的 `redirect` 参数和 `location.state.from`。因此登录页会显示 `/login?redirect=/system/user`，刷新登录页也不会丢失回跳地址。登录成功后会优先回到安全的站内地址，并通过 React Router 的 `Navigate` 更新浏览器 URL。如果没有原始地址，则使用初始化阶段从菜单和权限中计算出的首页；没有任何可访问页面时进入 `/403`。
+原始地址同时放到登录 URL 的 `redirect` 参数和 `location.state.from`。因此登录页会显示 `/login?redirect=/system/user`，刷新登录页也不会丢失回跳地址。登录成功后会优先回到安全的站内地址，并通过 React Router 的 `Navigate` 更新浏览器 URL。回跳前会校验该地址是否仍属于当前用户可访问的后端菜单（菜单存在、有页面组件且权限满足）；不可用时改为进入初始化阶段计算出的首页（第一个可访问菜单页）。如果没有原始地址或用户首次登录，同样使用该首页；没有任何可访问页面时进入 `/403`。
+
+退出登录和接口 401 会重建 router，丢弃上一个会话注册的动态路由，避免切换用户后旧路由残留或直接命中上一个用户的权限码。
 
 ### 三、登录页面提交账号密码
 

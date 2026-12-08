@@ -62,14 +62,19 @@
   z-index: 10000;
 }
 
-/* 进度条使用 Ant Design 主色，并保留启动阶段的回退色。 */
+/* 进度条使用 Ant Design 主色，并保留启动阶段的回退色。
+   --ant-color-primary 由 antd 注入在 ConfigProvider 的 CSS-in-JS 作用域里，
+   而 nprogress 把 #nprogress 挂在 body 上，取不到该变量，所以这里用
+   applyThemeColorPrimary() 写在 documentElement 上的 --app-primary。 */
 #nprogress .bar {
   background: var(--app-primary, #1677ff);
+  /* nprogress 会写入 transition: all，这里只保留位移过渡，避免颜色从默认值渐变。 */
+  transition-property: transform !important;
 }
 
 /* 进度条高光和旋转指示器沿用同一主色。 */
 #nprogress .peg {
-  box-shadow: none
+  box-shadow: none !important;
 }
 
 #nprogress .spinner-icon {

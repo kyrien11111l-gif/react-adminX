@@ -103,7 +103,7 @@ src/
 ├── pages/        页面组件，动态菜单的 component 字段映射到这里
 ├── router/       静态路由、动态路由、鉴权守卫和路由辅助模块
 ├── services/     通用请求封装和 401 处理
-├── stores/       auth、user、permission、layout、tabs 状态
+├── stores/       auth、user、permission、layout、tabs、router 状态
 ├── styles/       全局样式和 Tailwind 入口
 ├── types/        共享 TypeScript 类型
 └── utils/        storage、会话、菜单、权限和启动 Loading 工具
@@ -120,8 +120,10 @@ src/
 - src/router/guards/authGuard.tsx 统一处理 token、初始化、回跳、401 后重定向和权限校验。
 - src/router/dynamic/generateRoutes.ts 将菜单递归转换为 React Router 路由。
 - src/router/dynamic/componentLoader.ts 是唯一的页面动态加载入口，组件字段 system/user/index 对应 src/pages/system/user/index.tsx。
-- src/router/dynamic/routeRegistry.ts 是唯一调用 router.patchRoutes() 的位置，动态路由注册后需要重新匹配当前地址。
+- src/router/dynamic/routeRegistry.ts 是唯一调用 router.patchRoutes() 的位置，动态路由注册后需要重新匹配当前地址；patchRoutes 只追加不清除，同 id 路由还会被跳过，所以退出登录和 401 必须调用 resetRouter() 重建 router。
+- src/stores/router.ts 保存 router 的 generation，resetRouter() 每次重建后自增；src/app.tsx 用 generation 作为 RouterProvider 的 key，让新实例整体重挂载。
 - 没有 permission 的路由默认允许访问；有 permission 的路由必须出现在服务端返回的权限数组中，否则跳转 /403。
+- 登录回跳目标必须命中当前用户可访问的后端菜单（叶子菜单、有 component 或 iframe、权限满足），否则回到 homePath（后端菜单中的第一个可访问页面）；首次登录同样使用 homePath。
 - meta.layout 为 default 或省略时，页面通过 PageLayout 渲染；为 fullpage 时直接渲染业务页面，不显示侧栏、页头和标签页。
 - 菜单的 hidden 只影响导航展示，不等于撤销 URL 访问权限；真正的访问控制由路由权限码完成。
 - 目录菜单可以有 children，不应给纯目录强行添加页面组件；叶子菜单才需要 component。

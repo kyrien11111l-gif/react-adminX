@@ -3,9 +3,9 @@ import zhCN from 'antd/locale/zh_CN'
 import { useEffect, useMemo } from 'react'
 import { RouterProvider } from 'react-router/dom'
 import { SIDEBAR_COLLAPSED_WIDTH } from '@/constants'
-import { router } from '@/router'
+import { getRouter, resetRouter } from '@/router'
 import { registerUnauthorizedHandler } from '@/services'
-import { useLayoutStore } from '@/stores'
+import { useLayoutStore, useRouterStore } from '@/stores'
 import { createLoginUrl } from '@/utils/navigation'
 import { resetSession } from '@/utils/session'
 import { applyThemeColorPrimary } from '@/utils/theme'
@@ -15,6 +15,9 @@ function AppRuntime() {
   const themeMode = useLayoutStore((state) => state.themeMode)
   const setDarkMode = useLayoutStore((state) => state.setDarkMode)
   const { notification } = AntApp.useApp()
+  // 退出登录与 401 会重建 router，generation 变化让 RouterProvider 用新实例重挂载。
+  const routerGeneration = useRouterStore((state) => state.generation)
+  const router = getRouter()
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
@@ -52,19 +55,20 @@ function AppRuntime() {
         resetSession()
         notification.warning({
           key: 'session-expired',
-          message: '登录状态已失效',
+          title: '登录状态已失效',
           description: '请重新登录后继续操作。',
           duration: 3
         })
-        const { pathname, search, hash } = router.state.location
+        const nextRouter = resetRouter()
+        const { pathname, search, hash } = nextRouter.state.location
         const target = `${pathname}${search}${hash}`
 
-        return router.navigate(createLoginUrl(target), { replace: true })
+        return nextRouter.navigate(createLoginUrl(target), { replace: true })
       }),
     [notification]
   )
 
-  return <RouterProvider router={router} />
+  return <RouterProvider key={routerGeneration} router={router} />
 }
 
 function AppWatermark() {

@@ -5,6 +5,8 @@ import {
   findFirstLeafPath,
   findMenuByPath,
   findTopLevelMenu,
+  isMenuPathAccessible,
+  resolveAccessibleMenuTarget,
   stripMenuChildren
 } from '@/utils/menu'
 
@@ -90,5 +92,56 @@ describe('menu navigation helpers', () => {
         menus[1]
       ], [])
     ).toBe('/dashboard')
+  })
+
+  it('checks whether a target path maps to an accessible menu page', () => {
+    const permissionMenus: Menu[] = [
+      ...menus,
+      {
+        id: 'tanstack',
+        name: 'TanStack 表格',
+        path: 'tanstack',
+        component: 'system/tanstack/index',
+        meta: { permission: 'system:tanstack:list' }
+      }
+    ]
+
+    expect(
+      isMenuPathAccessible(permissionMenus, ['system:tanstack:list'], '/tanstack')
+    ).toBe(true)
+    expect(
+      isMenuPathAccessible(
+        permissionMenus,
+        ['system:tanstack:list'],
+        '/tanstack?tab=1#top'
+      )
+    ).toBe(true)
+    expect(isMenuPathAccessible(permissionMenus, [], '/tanstack')).toBe(false)
+    expect(isMenuPathAccessible(permissionMenus, [], '/system/user')).toBe(true)
+    expect(isMenuPathAccessible(permissionMenus, [], '/system')).toBe(false)
+    expect(isMenuPathAccessible(permissionMenus, [], '/not-exist')).toBe(false)
+    expect(
+      isMenuPathAccessible(
+        [
+          {
+            id: 'external',
+            name: '外部页面',
+            path: 'external',
+            meta: { link: 'https://example.com' }
+          }
+        ],
+        [],
+        '/external'
+      )
+    ).toBe(false)
+  })
+
+  it('falls back to the first accessible page when the target is not allowed', () => {
+    expect(
+      resolveAccessibleMenuTarget('/tanstack', menus, [], '/system/user')
+    ).toBe('/system/user')
+    expect(
+      resolveAccessibleMenuTarget('/system/user', menus, [], '/system/user')
+    ).toBe('/system/user')
   })
 })

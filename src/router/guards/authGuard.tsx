@@ -23,6 +23,7 @@ import {
   getSafeRedirectTarget
 } from '@/utils/navigation'
 import { hasPermission } from '@/utils/permission'
+import { resolveAccessibleMenuTarget } from '@/utils/menu'
 import {
   hideStartupLoading,
   showStartupLoading
@@ -74,6 +75,8 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const initialized = usePermissionStore((state) => state.initialized)
   const error = usePermissionStore((state) => state.error)
   const homePath = usePermissionStore((state) => state.homePath)
+  const menus = usePermissionStore((state) => state.menus)
+  const permissions = usePermissionStore((state) => state.permissions)
   const reset = usePermissionStore((state) => state.reset)
 
   // 当前完整地址：未登录跳转时用于回跳，动态路由注册后也据此重新匹配。
@@ -89,6 +92,17 @@ export function AuthGuard({ children }: AuthGuardProps) {
     location.state ?? {
       from: getRedirectTargetFromSearch(location.search)
     },
+    homePath ?? FORBIDDEN_PATH
+  )
+
+  /**
+   * 登录回跳目标必须仍属于当前用户可访问的后端菜单。
+   * 切换用户后原地址可能没有菜单或权限，此时回到第一个可访问菜单页。
+   */
+  const resolvedRedirectTarget = resolveAccessibleMenuTarget(
+    redirectTarget,
+    menus,
+    permissions,
     homePath ?? FORBIDDEN_PATH
   )
 
@@ -180,7 +194,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   // 登录页：只有“存在 token 且已通过服务端初始化验证”才允许进入目标页。
   if (isLoginRoute) {
     if (token && initialized) {
-      return <Navigate to={redirectTarget} replace />
+      return <Navigate to={resolvedRedirectTarget} replace />
     }
 
     return <>{children}</>

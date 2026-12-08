@@ -5,6 +5,7 @@ import {
   useTabsStore,
   useUserStore
 } from '@/stores'
+import { bindRouter, registerRouterFactory } from '@/router/dynamic/routeRegistry'
 import { logoutToLogin, resetSession } from '@/utils/session'
 
 describe('resetSession', () => {
@@ -56,11 +57,14 @@ describe('resetSession', () => {
   })
 
   it('keeps the current page in the visible login URL when logging out', () => {
-    const navigate = vi.fn()
+    const nextRouter = { navigate: vi.fn().mockResolvedValue(undefined) }
 
-    logoutToLogin(navigate, '/system/query?tab=1#top')
+    bindRouter({ navigate: vi.fn() } as never)
+    registerRouterFactory(() => nextRouter as never)
 
-    expect(navigate).toHaveBeenCalledWith(
+    logoutToLogin('/system/query?tab=1#top')
+
+    expect(nextRouter.navigate).toHaveBeenCalledWith(
       '/login?redirect=/system/query%3Ftab%3D1%23top',
       { replace: true }
     )
