@@ -35,7 +35,7 @@ export function createAppRouter() {
       },
       children: baseRoutes
     }
-  ])
+  ], {basename: '/react-adminX/'})
 }
 
 registerRouterFactory(createAppRouter)
