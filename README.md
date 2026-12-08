@@ -14,6 +14,7 @@
 - 桌面端侧栏、移动端 Drawer 导航、面包屑和路由标签页
 - 可在设置抽屉中启用水印并修改水印内容
 - 标签页关闭、关闭其他、关闭全部、刷新当前页和内容全屏
+- 基于 React 19 Activity 的页面保活（类似 Vue keep-alive），切换时保留页面状态与滚动位置，关闭标签时释放
 - Vite 环境变量控制 Mock/真实 API
 - Vitest 路由、权限、会话和标签页测试
 - ESLint、TypeScript/Vite 构建和 Ant Design CLI 检查

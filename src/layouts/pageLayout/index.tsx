@@ -1,7 +1,7 @@
 import { Layout } from 'antd'
 import SimpleBar from 'simplebar-react'
-import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useOutlet } from 'react-router'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import {
   MIXED_NAVIGATION,
   MOBILE_LAYOUT_MEDIA_QUERY,
@@ -13,6 +13,7 @@ import { useLayoutStore, usePermissionStore } from '@/stores'
 import { findTopLevelMenu, joinMenuPath } from '@/utils/menu'
 import { BrandLogo } from '@/layouts/pageLayout/brandLogo'
 import { Header } from '@/layouts/pageLayout/header'
+import { KeepAliveOutlet } from '@/layouts/pageLayout/keepAliveOutlet'
 import { MobileSidebar } from '@/layouts/pageLayout/mobileSidebar'
 import { PageTabs } from '@/layouts/pageLayout/pageTabs'
 import { Sidebar } from '@/layouts/pageLayout/sidebar'
@@ -20,8 +21,8 @@ import { TopNavigation } from '@/layouts/pageLayout/topNavigation'
 import { TwoColumnNavigation } from '@/layouts/pageLayout/twoColumnNavigation'
 
 export function PageLayout() {
-  const outlet = useOutlet()
   const location = useLocation()
+  const contentRef = useRef<HTMLDivElement>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' &&
@@ -131,8 +132,11 @@ export function PageLayout() {
           className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--ant-color-bg-layout)]"
         >
           <SimpleBar className="page-layout-scroll h-full">
-            <div className="flex h-full min-h-0 flex-col p-2 min-[576px]:p-4">
-              {outlet}
+            <div
+              ref={contentRef}
+              className="flex h-full min-h-0 flex-col p-2 min-[576px]:p-4"
+            >
+              <KeepAliveOutlet scrollContainerRef={contentRef} />
             </div>
           </SimpleBar>
         </Layout.Content>
